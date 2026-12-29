@@ -1,6 +1,6 @@
 # How AI works
 
-An interactive 18-minute animated guide that explains artificial intelligence to anyone with no technical background — **6 chapters and 45 captioned steps**, available in **French (`FR`)**, **English (`EN`)**, and **Danish (`DA`)**.
+An interactive 18-minute animated guide that explains artificial intelligence to anyone with no technical background — **6 chapters and 45 captioned steps**, available in **English (`EN`)**, **French (`FR`)**, and **Danish (`DA`)**.
 
 **Live site:** https://luttegu.github.io/how-ai-works/
 
@@ -15,4 +15,4 @@ An interactive 18-minute animated guide that explains artificial intelligence to
 
 ## Language
 
-Use the **FR | EN | DA** switcher in the top-right corner, or append `?lang=fr`, `?lang=en`, or `?lang=da` to the URL.
+Use the **EN | FR | DA** switcher in the top-right corner, or append `?lang=en`, `?lang=fr`, or `?lang=da` to the URL.

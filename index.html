@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How AI works</title>
-<meta name="description" content="An interactive 18-minute animated guide to how AI works for anyone with no technical background — 6 chapters and 45 captioned steps in French, English, and Danish.">
+<meta name="description" content="An interactive 18-minute animated guide to how AI works for anyone with no technical background — 6 chapters and 45 captioned steps in English, French, and Danish.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="How AI works — Animated Guide">
-<meta property="og:description" content="6 chapters and 45 animated steps explaining how AI learns, writes, makes pictures and videos, and how to use it safely. Available in FR, EN, and DA.">
+<meta property="og:description" content="6 chapters and 45 animated steps explaining how AI learns, writes, makes pictures and videos, and how to use it safely. Available in EN, FR, and DA.">
 <meta property="og:url" content="https://luttegu.github.io/how-ai-works/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="How AI works — Animated Guide">
-<meta name="twitter:description" content="6 chapters and 45 animated steps explaining how AI works (FR / EN / DA).">
+<meta name="twitter:description" content="6 chapters and 45 animated steps explaining how AI works (EN / FR / DA).">
 <meta name="claude:search" content="An animation of about eighteen minutes that explains artificial intelligence to someone with no technical background. Six chapters and forty-five captioned steps: how it learns, writes text and programs, remembers a conversation, makes pictures and videos, why it is sometimes wrong, whether it understands what it does, privacy and bias, real-world achievements, AI helpers, robots, energy use and spotting fakes. Large type, big Play, Back and Next buttons, light and dark themes. Also an introduction to chatbots, language models and image generators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,9 +48,9 @@ h1{font-size:30px}
 <header>
 <div class="top">
 <h1 id="title">How AI works</h1>
-<div class="lang" role="group" aria-label="Langue · Language · Sprog">
-<button type="button" data-lang="fr" aria-pressed="false" title="Français">FR</button>
+<div class="lang" role="group" aria-label="Language · Langue · Sprog">
 <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
+<button type="button" data-lang="fr" aria-pressed="false" title="Français">FR</button>
 <button type="button" data-lang="da" aria-pressed="false" title="Dansk">DA</button>
 </div>
 </div>
@@ -241,14 +241,13 @@ function setLang(code){
 function initialLang(){
   try{
     const q=new URLSearchParams(location.search).get('lang');
-    if(q==='fr'||q==='da'||q==='en')return q;
+    if(q==='en'||q==='fr'||q==='da')return q;
   }catch(_){}
   try{
     const s=localStorage.getItem('howai_lang');
-    if(s==='fr'||s==='da'||s==='en')return s;
+    if(s==='en'||s==='fr'||s==='da')return s;
   }catch(_){}
-  const n=(navigator.language||'').toLowerCase();
-  return n.startsWith('fr')?'fr':n.startsWith('da')?'da':'en';
+  return 'en';
 }
 
 const $=id=>document.getElementById(id);
