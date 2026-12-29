@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI works</title>
+<meta name="description" content="An interactive 18-minute animated guide to how AI works for anyone with no technical background — 6 chapters and 45 captioned steps in English and Danish.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How AI works — Animated Guide">
+<meta property="og:description" content="6 chapters and 45 animated steps explaining how AI learns, writes, makes pictures and videos, and how to use it safely. Available in EN and DA.">
+<meta property="og:url" content="https://luttegu.github.io/how-ai-works/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="How AI works — Animated Guide">
+<meta name="twitter:description" content="6 chapters and 45 animated steps explaining how AI works (EN / DA).">
+<meta name="claude:search" content="An animation of about eighteen minutes that explains artificial intelligence to someone with no technical background. Six chapters and forty-five captioned steps: how it learns, writes text and programs, remembers a conversation, makes pictures and videos, why it is sometimes wrong, whether it understands what it does, privacy and bias, real-world achievements, AI helpers, robots, energy use and spotting fakes. Large type, big Play, Back and Next buttons, light and dark themes. Also an introduction to chatbots, language models and image generators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{/* layout: one column, picture on top, playback buttons, large caption, step numbers last */
+--bg:#EDF1EE;--surface:#FFFFFF;--ink:#14282B;--muted:#526466;--accent:#0B7A78;--warm:#A85A12;--line:#C8D2CF;--good:#1F7F4C;--bad:#B93F2A;
+--display:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A1C;--surface:#18272A;--ink:#E8EFEC;--muted:#9DB0AE;--accent:#4CC9C0;--warm:#F0A44B;--line:#2F4447;--good:#5FCB8B;--bad:#F07A62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A1C;--surface:#18272A;--ink:#E8EFEC;--muted:#9DB0AE;--accent:#4CC9C0;--warm:#F0A44B;--line:#2F4447;--good:#5FCB8B;--bad:#F07A62;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.5 var(--body)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+button{font:700 17px/1 var(--body);min-height:48px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+h1{font-size:30px}
+.sub{color:var(--muted);font-size:17px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);flex:none}
+.lang button{border:0;border-radius:0;background:none;min-height:40px;padding:7px 13px;font:700 14px/1 ui-monospace,Menlo,Consolas,monospace;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+<div class="top">
+<h1 id="title">How AI works</h1>
+<div class="lang" role="group" aria-label="Language · Sprog">
+<button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
+<button type="button" data-lang="da" aria-pressed="false" title="Dansk">DA</button>
+</div>
+</div>
+<p class="sub" id="sub">Six chapters of two to four minutes each, to watch at your own pace</p>
+</header>
+
+<style>
+.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:6/5;cursor:pointer}
+.bar{height:5px;background:var(--line)}
+#prog{height:100%;width:0;background:var(--accent)}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
+#play{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.ctl button{line-height:1.15;padding:6px 8px}
+</style>
+<section class="stage">
+<canvas id="stage" role="img" aria-label="Animation, step 1: example pictures go into the AI, which guesses what they show."></canvas>
+<div class="bar"><div id="prog"></div></div>
+</section>
+<nav class="ctl" aria-label="Playback">
+<button id="back" type="button">Back</button>
+<button id="play" type="button">Play</button>
+<button id="next" type="button">Next</button>
+</nav>
+
+<style>
+.cap{display:flex;flex-direction:column;gap:6px}
+.cap .no{color:var(--accent);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.cap h2{font-size:25px}
+.cap p.txt{font-size:20px;max-width:34em}
+</style>
+<section class="cap" aria-live="polite">
+<p class="no" id="stepno">Chapter 1 · step 1 of 8</p>
+<h2 id="capt">It learns from examples</h2>
+<p class="txt" id="capp">Nobody writes rules for an AI. It is shown a huge number of examples, each with the right answer. It guesses, is told when it is wrong, and gets a little better each time.</p>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.steps button{padding:0;min-width:0;border-color:var(--line)}
+.steps button[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chap{font:700 18px/1.2 var(--display)}
+.lst{font-size:20px;margin-top:8px}
+.chapters{display:flex;flex-direction:column;gap:8px}
+.chapters button{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 14px;min-height:60px;line-height:1.25;border-color:var(--line)}
+.chapters .n{grid-row:1/3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 var(--display);background:var(--line);color:var(--ink)}
+.chapters .tt{font-size:17px}
+.chapters .m{font-weight:400;font-size:14px;color:var(--muted)}
+.chapters button[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chapters button[aria-current] .m{color:var(--bg);opacity:.8}
+.chapters button[aria-current] .n{background:var(--accent);color:var(--surface)}
+.note{color:var(--muted);font-size:15px}
+</style>
+<p class="chap" id="chapname">Chapter 1 · Learning from examples</p>
+<nav class="steps" aria-label="Steps in this chapter">
+<button type="button" aria-label="Step 1" aria-current="step">1</button>
+<button type="button" aria-label="Step 2">2</button>
+<button type="button" aria-label="Step 3">3</button>
+<button type="button" aria-label="Step 4">4</button>
+<button type="button" aria-label="Step 5">5</button>
+<button type="button" aria-label="Step 6">6</button>
+<button type="button" aria-label="Step 7">7</button>
+<button type="button" aria-label="Step 8">8</button>
+</nav>
+<h2 class="lst" id="lst">Chapters</h2>
+<nav class="chapters" aria-label="Chapters">
+<button type="button" aria-current="true"><span class="n">1</span><span class="tt">Learning from examples</span><span class="m">8 steps · 3 min</span></button>
+<button type="button"><span class="n">2</span><span class="tt">The maths and the machines</span><span class="m">9 steps · 4 min</span></button>
+<button type="button"><span class="n">3</span><span class="tt">Reading and writing</span><span class="m">11 steps · 4 min</span></button>
+<button type="button"><span class="n">4</span><span class="tt">Pictures and videos</span><span class="m">6 steps · 3 min</span></button>
+<button type="button"><span class="n">5</span><span class="tt">Using it well</span><span class="m">7 steps · 3 min</span></button>
+<button type="button"><span class="n">6</span><span class="tt">AI in the real world</span><span class="m">4 steps · 2 min</span></button>
+</nav>
+<p class="note" id="note1">A simplified picture. The percentages and examples are made up for illustration, except in step 3 of chapter 5.</p>
+<p class="note" id="note2">Real examples in chapter 5: AlphaFold database (proteins), the European centre ECMWF (weather), Google Translate (languages), Be My Eyes (picture descriptions).</p>
+
+</main>
+<script>
+(()=>{
+const W=360,H=300,NB='\u00a0';
+const BODY='"Atkinson Hyperlegible",system-ui,sans-serif',DISPLAY='"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif';
+
+let CAP,CHAPS,UI,LBL0,LBL,LBL2,LBL3,LBL4,LBL5,LBL6,LBL7,LBL8,LBL9,LBL10;
+const EN={
+  html:{"title":"How AI works","sub":"Six chapters of two to four minutes each, to watch at your own pace","back":"Back","next":"Next","lst":"Chapters","ctlAria":"Playback","stepsAria":"Steps in this chapter","chapsAria":"Chapters","langAria":"Language","note1":"A simplified picture. The percentages and examples are made up for illustration, except in step 3 of chapter 5.","note2":"Real examples in chapter 5: AlphaFold database (proteins), the European centre ECMWF (weather), Google Translate (languages), Be My Eyes (picture descriptions).","chMeta":["8 steps · 3 min","9 steps · 4 min","11 steps · 4 min","6 steps · 3 min","7 steps · 3 min","4 steps · 2 min"]},
+  CAP:[
+["It learns from examples","Instead of being given step-by-step rules, a modern AI learns from a huge number of examples, often paired with the right answer. It guesses, is told when it is wrong, and gets a little better each time.","Animation: example pictures go into the AI, which guesses what they show. Its share of correct guesses rises."],
+["To it, everything is a number","A computer does not see a picture or read a word. It only handles numbers. A photo becomes a grid of numbers, one for each dot of the image. Text and sound are translated the same way.","Animation: on the left, a small picture of a cat made of large squares; on the right, the same grid filled with digits from 0 to 9."],
+["A tiny scorekeeper", "Think of a judge keeping score. A cell looks for a few clues. Each clue is worth some points, for or against. It adds up the points, and the total decides the answer. An AI is built from millions of these tiny scorekeepers.", "Animation: a picture of a cat, then of a dog, is checked against three clues. Each clue found adds or removes points on a scale that runs from not a cat to cat."],
+["Learning means adjusting the points", "Nobody tells the AI how many points each clue is worth. It starts with random values and gets things wrong. After every mistake, the values are nudged in the right direction, like turning small dials. In reality each nudge is tiny, and it is repeated billions of times.", "Animation: the AI answers wrongly about a dog, then about a cat. After each mistake the points for the clues change, and its next two answers are right."],
+["It finds the clues by itself", "In reality nobody hands it the list of clues. The first cells pick out simple strokes, the next ones assemble them into shapes, an ear or an eye, and the last ones recognise the whole animal. These clues build up by themselves during training.", "Animation: three boxes from left to right. Simple strokes, then shapes such as an ear, an eye and whiskers, then a whole cat face."],
+["Who told it about ears?", "Nobody. The pictures only carry the label “cat” or “not a cat”. Because two triangles on top of a round head help to spot cats, the dials that react to that shape are strengthened at every correction. The AI has no word “ear”, only a useful pattern. It can also pick up a wrong clue, such as the sofa the cats are sitting on.", "Animation: three pictures labelled cat, not a cat, cat, and no label mentions ears. Below, a pattern of two triangles on a round head gains importance each time it helps."],
+["Millions of repetitions", "At the start the dials are random and it is wrong one time in two. Each example brings a small correction. After thousands, then millions of examples, mistakes become rare. Like a child learning to read, but with vastly more repetitions.", "Animation: a curve of mistakes that starts at 50 percent and falls towards a few percent as the number of examples seen grows from one to a million."],
+["Learning is not reciting", "To find out whether it has really learned, it is tested on examples it has never seen. If it has only memorised the pictures, it fails. If it has grasped what makes a cat, it recognises one even from a new angle. That test is the one that counts.", "Animation: on the left, three cats seen during training; on the right, a tilted cat never seen before, which the AI still recognises as a cat."],
+["Underneath, multiplying and adding", "Most of AI rests on a very simple calculation, repeated a gigantic number of times. Each cell multiplies the numbers it receives by its dials, adds them up, adjusts the result with a simple filter, and passes it on to the next. No written rules, no encyclopaedia — just billions of dials.", "Animation: inside one cell, three numbers are each multiplied by a dial, the results are added, and the total, 1.8, goes on to the next cell."],
+["Like weighted marks at school", "You already know this calculation from school reports. Each mark is multiplied by its weighting, then everything is added up. The weighting says what counts most. In an AI the dials play exactly that role, and learning comes down to finding the right weightings.", "Animation: a school report. Three marks are each multiplied by a weighting and added up to a total of 96."],
+["An example: learning the taxi fare", "Give an AI a few rides with their price, without telling it the fare. It starts from a random dial setting, forecasts a price, compares it with the true one, and corrects a little. After a few tries its dial reads 2: it has found the fare per kilometre by itself, and can forecast a ride it has never seen.", "Animation: from three rides and their prices, the AI adjusts one dial in its formula, price equals dial times kilometres, from 1 up to 2, until its forecast for a 10 kilometre ride matches the true price of 20 euros."],
+["Like adjusting the shower", "You do it every morning. The water is too cold, so you turn towards hot. Too hot, and you turn back a little. The gap tells you which way to correct, and your movements get smaller and smaller until the temperature is right. An AI sets its billions of dials in the same way.", "Animation: a shower tap and a temperature scale. The water goes from 20 degrees to 46, 33, 41, 37 and finally the ideal 38, with smaller and smaller corrections."],
+["Going downhill, step by step", "This is the picture mathematicians use. The error is a landscape of hills, and the AI is a hiker in fog: it feels the slope underfoot, takes a small step downhill, and repeats. After millions of steps it reaches the bottom of the valley, where the error is smallest. This is called gradient descent.", "Animation: a valley-shaped curve shows the error for each value of one dial. A ball goes down the slope in small steps to the bottom."],
+["Why so many computers?", "Training is that small correction calculation repeated for billions of dials and billions of examples. A single computer would need thousands of years. So the work is shared among thousands of specialised chips that calculate at the same time, in large data centres that use a great deal of electricity.", "Animation: billions of dials times billions of examples gives an astronomical number of calculations. A single computer would need thousands of years, thousands of chips a few weeks."],
+["Sharing the work, like a team of markers", "Picture a thousand markers facing a mountain of exam papers: each takes a bundle, then the remarks are pooled. In the same way, every chip keeps an identical copy of the dials and works out the correction its examples suggest. The proposals are averaged, and every copy is updated. A model too big for one chip is also cut into pieces.", "Animation: a pile of examples is dealt out to four chips. Each proposes a correction, the proposals are averaged, and the four copies of the dials turn by the same amount."],
+["It learns once, then it is put to work", "Learning happens before it goes into service: weeks of computing on thousands of computers. After that the dials are frozen. When you talk to it, it uses what it learned without learning anything more. That is why its knowledge stops at a date, unless it can search the internet.", "Animation: a line in two parts. During training three dials keep turning; then a padlock closes, the dials stop, and questions arrive during use."],
+["Running the AI: your question travels", "Once trained, the most powerful AIs do not fit in a phone: their billions of dials sit on powerful machines. Your question goes over the internet to a data centre, where every word of the answer means passing through billions of dials again, then the answer comes back word by word. That is why you usually need a connection.", "Animation: a question leaves a phone over the internet for a data centre, then the answer comes back word by word."],
+["A chat AI learned by reading","Assistants like Claude or ChatGPT first trained on an enormous amount of text, far more than a person could read in a thousand lifetimes, by hiding the next word, guessing it, checking, and adjusting the dials. Afterwards, they were fine-tuned with human feedback to answer questions helpfully.","Animation: sentences flow into the AI. Below, it tries to guess a hidden word until it gets it right."],
+["Learning manners from people", "Reading everything on the internet is not enough: it could still be rude or unhelpful. So real people compare two answers and pick the better one, over and over. Little by little, the AI learns to be polite, useful, and to refuse dangerous requests.", "Animation: asked how to fix a squeaky door, the AI gives two answers. A person picks the helpful one, and the dials adjust."],
+["Words get a place on a map", "The AI gives every word a place on a kind of map. Words used in similar ways end up close together: cat near dog, bread near cheese. A new word like tiger finds its place among the animals. That is how the AI gets a feel for what words mean.", "Animation: words appear on a map and gather into animals, food and cities. A new word, tiger, moves in next to the animals."],
+["It reads in pieces, not letters", "An AI does not actually read letter by letter, nor always whole words. It chops text into common pieces, like puzzle tiles, and gives each piece a number. That is why it can write a beautiful letter yet sometimes miscount the letters in a single word.", "Animation: the word strawberry is chopped into three tiles, straw, ber and ry, each turned into a number, showing why the AI can miscount its letters."],
+["The other words give the meaning", "Many words have more than one meaning. To pick the right one, the AI looks at the other words in the sentence, just as we do. “Cave” and “flew” point to the animal. “Hit” and “ball” point to the wooden bat. Engineers call this attention.", "Animation: in two sentences, the word bat is linked to the nearby words that settle its meaning, the animal in one, the wooden bat in the other."],
+["It writes one word at a time","When you ask a question, it works out which word is likely to come next, writes it, and repeats. It chooses with a dash of chance, so the same question can give slightly different answers.","Animation: a sentence grows one word at a time. For each gap, bars show how likely each candidate word is."],
+["From one word to a whole text", "To write a letter or a summary, it repeats the same loop: it rereads your request and everything it has written so far, picks the next word, adds it, and starts again. Rereading everything each time is how it keeps the thread and the tone.", "Animation: asked for a thank-you note, a letter is written word after word, while three boxes light up in turn: rereads it all, picks a word, adds it."],
+["A desk of limited size", "During a conversation, the AI keeps your chat spread out on a kind of desk. The desk is large, but not endless. If a chat goes on for a very long time, the oldest pages slide off the edge — and the AI forgets what you said at the very beginning.", "Animation: numbered pages of a chat arrive on a desk. When the desk is full, the oldest pages slide off the left edge and fade away."],
+["Writing a program is still writing", "A program is a list of instructions for the computer, written in a very strict language. The AI has read millions of them, so it writes one the way it writes a letter: line after line. With the right tools it can then run it, read the error message and fix it.", "Animation: asked for a program that says hello, two lines of code are typed letter by letter, then the computer displays Hello Joan."],
+["Solving a problem step by step", "Faced with a hard problem, modern reasoning AIs do not guess the answer in one go. They first write out rough work, one step after another, then conclude. For sums or recent facts they can use tools: a calculator, a search, a small program.", "Animation: to work out an arrival time, the AI writes two steps of rough work before giving the answer, then three tools appear: calculator, search, program."],
+["Why it is sometimes wrong","It does not look things up in an encyclopedia. It predicts the most plausible continuation. If a common wrong answer seems more likely than the right one, it gives it with the same confidence. This example is made up; the mechanism is real.","Animation: asked for the capital of Australia, the word Sydney gets the longest bar and the AI answers Sydney, which is wrong."],
+["For pictures, it learns to clean up", "It is shown millions of photos, each with a caption. They are covered little by little in random speckle, like a badly tuned television, and it practises removing a bit of that speckle. In time it knows what a cat, a face or a sunset looks like.", "Animation: a picture of a ginger cat is covered in speckle in four stages until it is a fog of dots. Then the AI receives a speckled picture and returns a cleaner one."],
+["From voice to text, from text to picture", "If you speak, a first AI transcribes your voice into text. That text is then turned into numbers, using the map of words. Those numbers guide the making of the picture: at every cleaning pass they pull the fog towards what you described.", "Animation: four boxes, voice, text, numbers, picture. The voice is transcribed into text, the text turned into numbers, and those numbers guide the cleaning of a picture."],
+["Making a picture out of the fog", "To make a picture, it starts from a fog of random dots. Guided by your description, it removes the speckle little by little, dozens of times, until the picture appears. It is not a photo found somewhere: it is built from scratch, pass by pass.", "Animation: asked to draw a ginger cat, a square of random dots is cleaned up pass after pass until it shows a ginger cat."],
+["Same fog, different words, different picture", "The description decides the result. Starting from exactly the same fog, “a ginger cat” and “a grey cat” give two different pictures, because the numbers drawn from the text steer every cleaning pass. And if you ask again, the starting fog changes, so the picture does too.", "Animation: from one starting fog, two descriptions, a ginger cat and a grey cat, produce two different pictures."],
+["A video is a lot of pictures", "A video is a series of pictures, about twenty-four every second. The AI brings them out of the fog all together, making sure each one follows on from the one before: the ball has to keep to its path. This takes a huge amount of computing, which is why these videos are often short.", "Animation: five frames on a film strip come out of the fog together and show a bouncing ball, then they play in turn as a small video."],
+["Seeing, hearing and speaking together", "The newest AIs do not need a separate tool for each sense. One AI can look at a photo from your phone, listen to your voice and reply aloud — for example, translating a menu abroad or telling you the name of a flower in your garden.", "Animation: a photo of a flower, voice waves and a question all enter one AI, which replies aloud with the flower’s name and care tip."],
+["Does it understand what it does?", "It has picked up very fine links between words and ideas, enough to reason about new subjects. But it has no body and no life lived: it knows everything written about coffee without ever tasting it. Can that be called understanding? Experts still disagree.", "Animation: on the left, the word coffee linked to cup, morning, hot, bitter and wake up; on the right, a steaming cup it has never tasted. Below, the question: does it understand what it says?"],
+["Where it already helps", "In medicine it gives the doctor a second pair of eyes, and the doctor keeps the decision. In science it helps sift through thousands of leads. It writes and fixes programs, and helps day to day with letters or translations. In every case it is best that a competent person checks the result.", "Animation: four tiles, medicine, science, programs and everyday, each with an example of help."],
+["What it has already achieved", "These examples are real. An AI predicted the shape of 200 million proteins, life’s building blocks, work that used to need long experiments. Europe’s weather centre has used AI for its forecasts since 2025. It translates between more than 200 languages, and describes a photo or a letter aloud to blind people.", "Animation: four real achievements appear one by one: 200 million proteins described, weather forecasts on far less energy, translation between more than 200 languages, and photos described to blind people."],
+["It can copy our blind spots", "Remember how it only learns from the examples we give it? If those examples are lopsided — mostly one kind of person or one point of view — the AI picks up the same habit without meaning to. It mirrors our world, flaws and all.", "Animation: a lopsided set of examples goes into the AI, which then gives accurate answers for the common group and more mistakes for the rare one."],
+["Asking well is half the work", "The AI cannot guess what you have in mind. The more precise the request (who it is for, what tone, how long), the better the result. And if the answer does not suit you, just say so: it will try again differently.", "Animation: a vague request, write a letter, gets a one-size-fits-all answer. A precise request, with who it is for, the tone and the length, gets a made-to-measure answer."],
+["Keep your secrets to yourself", "Remember that your message travels to a company’s computers, and may sometimes be saved or reviewed to improve the AI. Never type passwords, bank numbers, or private medical papers into a public chat. Treat it like a postcard, not a locked safe.", "Animation: two lists. Safe to share: recipes, general questions, a birthday card. Keep private: passwords, bank numbers, private health files."],
+["Useful, but not all-knowing", "AI is very good with words and pictures. Some assistants can also search the internet, which reduces mistakes without removing them. A surprising photo or video may have been made by AI. For health, money or legal matters, check with a person you trust.", "Animation: two lists. Good at writing, translating, summarising, explaining. Keep in mind: can be wrong, still sounds sure, fake pictures, check key facts."],
+["From answering to lending a hand", "Until recently, an AI could only reply with text. Now some AIs can take steps for you: look up train times, compare prices, or draft an email. Think of a keen helper — before it sends a message or buys anything, you should still give the final nod.", "Animation: asked to find a morning train, the AI plans, searches, checks and asks for permission before booking."],
+["Giving AI a body", "Today AI is also stepping into the physical world: cars that help steer, robots in warehouses, and helpers in hospitals. Surprisingly, playing chess or writing a poem was easy for AI, while folding a jumper or tying shoelaces is still very hard — our hands and eyes are marvels.", "Animation: two columns. Easy for AI: chess, translating, writing poems. Still hard for AI: folding a jumper, tying shoelaces, a messy kitchen."],
+["The energy behind the screen", "Teaching a giant AI takes huge data centres that use as much electricity as a small town, plus water to keep the chips cool. A single everyday question uses far less — roughly like running a light bulb for a few minutes. Meanwhile, smaller AIs are getting nimble enough to run right inside a phone.", "Animation: two bars comparing the huge energy of training a giant AI with the tiny energy of one everyday question, plus a small AI fitting inside a phone."],
+["How to spot an AI fake", "AI can now make convincing photos, videos and even cloned voices. Odd fingers or strange text used to give fakes away, but those clues are fading. Today the best habit is simple: pause if something shocks you, check who posted it, and if a loved one asks for money on the phone, hang up and call them back.", "Animation: three calm checks appear in turn: pause when shocked, check the source, and call a loved one back if a voice asks for money."]
+],
+  CHAPS:[["Learning from examples", 8], ["The maths and the machines", 9], ["Reading and writing", 11], ["Pictures and videos", 6], ["Using it well", 7], ["AI in the real world", 4]],
+  UI:{"where":"Chapter {c} · step {j} of {n}","step":"Step","chap":"Chapter","nextCh":"Next chapter","restart":"Back to the start","play":"Play","pause":"Pause"},
+  LBL0:{"cat":"cat","dog":"dog","ex":"Examples","guess":"Its guess","right":"Right","wrong":"Wrong","acc":"Correct guesses","seen":"Examples seen: ","mil":"millions","sep":",","see":"What we see","gets":"What it gets","scale":"0 = light, 9 = dark","sq64":"64 squares = 64 numbers","src":"Books, articles, web pages","sent":["The cat sat on the mat.","Good morning, how are you?","It rained all day.","Add two eggs and stir.","Once upon a time…","The train leaves at noon.","Thank you for your letter.","Water boils at 100 °C.","She opened the window.","See you on Sunday."],"exLbl":"Exercise: guess the hidden word","pre":"Once upon a","tries":[["?",-1,0],["cat",0,1],["door",0,3.5],["time",1,6]],"boxW":60,"wm":[["cat",38,92],["bread",250,74],["Paris",150,216],["dog",108,114],["cheese",276,112],["Rome",212,240],["rabbit",52,134],["apple",232,128],["Madrid",118,250]],"gr":[["animals",88,108,82,48,54],["food",278,102,78,46,50],["cities",176,236,88,34,286]],"newW":"tiger","newLbl":"new word","same":"Similar meaning = neighbours on the map","at":[{"s":0.5,"y":96,"w":["In","the","cave","flew","a","bat."],"h":5,"to":[2,3],"tag":"Here: the animal"},{"s":7,"y":208,"w":["Hit","the","ball","with","a","bat."],"h":5,"to":[0,2],"tag":"Here: the wooden bat"}],"ctx":"Same word, different meaning: context decides","pre4":"After dinner we drink","r":[{"s":0.8,"pick":"coffee","c":[["coffee",61],["tea",27],["wine",10],["soup",2]]},{"s":5.8,"pick":"together","c":[["together",44],["and",33],["outside",21],["yellow",2]]}],"qNext":"Which word is likely next?","soOn":"…and so on, word after word.","qLbl":"Question","qTxt":"What is the capital of Australia?","likely":"Most likely words","hc":[["Sydney",52],["Canberra",45],["Melbourne",3]],"ans":"Its answer: Sydney","wrongE":"Wrong: the capital is Canberra.","pred":"It predicted. It did not check.","goodH":"Good at","mindH":"Keep in mind","good":["Writing","Translating","Summarising","Explaining"],"mind":["Can be wrong","Still sounds sure","Fake pictures","Check key facts"],"net":"Internet"},
+  LBL:{"q": "Is it a cat?", "sub": "It checks three clues", "yes": "Its answer: a cat", "no": "Its answer: not a cat", "clues": ["Pointed ears", "Whiskers", "Floppy ears"], "pt": "point", "pts": "points", "neg": "Not a cat", "pos": "Cat", "ans": "Its answer", "acat": "A cat", "anot": "Not a cat", "right": "Right", "wcat": "Wrong: it was a cat", "wdog": "Wrong: it was a dog", "clue": "Clue", "points": "Points", "fix": "Mistake: the points are adjusted", "done": "Now the points give the right answers", "real": "A real AI has billions of these dials"},
+  LBL2:{"req": "Your request", "txtReq": "Write a thank-you note to Joan", "letter": [["Dear", "Joan,"], ["thank", "you", "for", "the", "lovely", "dinner."], ["We", "had", "a", "wonderful"], ["evening."]], "loop": ["Rereads it all", "Picks a word", "Adds it"], "fast": "Hundreds of words in a few seconds", "n1": "1. Photos are covered in speckle", "n2": "2. It practises cleaning them up", "photo": "photo", "fog": "fog", "legend": "Caption: “a ginger cat”", "imgReq": "Draw a ginger cat", "start": "At the start: fog", "pass": "Cleaning: pass {n} of 30", "made": "A picture that is built, not found", "vidReq": "Film a bouncing ball", "together": "All the pictures are cleaned up together", "strip": "Five pictures from the video", "result": "Result", "fps1": "24 pictures", "fps2": "per second", "vague": "Vague request", "vagueReq": "“Write a letter.”", "vagueRes": "One-size-fits-all answer", "precise": "Precise request", "preciseReq": ["“Write a short, warm note to", "thank my neighbour Joan.”"], "details": ["Who for", "What tone", "How long"], "preciseRes": "Made-to-measure answer"},
+  LBL3:{"codeReq": "A program that says hello", "codeLbl": "The program written by the AI", "code": ["name = \"Joan\"", "print(\"Hello \" + name)"], "runs": "The computer runs it", "out": "Hello Joan", "isText": "A program is text too", "fixes": "If there is an error, it rereads and fixes it", "probReq": "Leave 9:15, journey 2 h 50. Arrival?", "draft": "Its rough work", "work": ["9:15 + 2 h = 11:15", "11:15 + 50 min = 12:05"], "answer": "Arrival: 12:05", "toolsLbl": "Its tools", "tools": ["Calculator", "Search", "Program"], "fewer": "Step by step, it makes fewer mistakes", "hub": "coffee", "sat": ["cup", "morning", "hot", "bitter", "wake up"], "knows": "It knows all the links", "never": "It has never tasted it", "q": "Does it understand what it says?", "debate": "Experts still disagree", "uses": [["Medicine", "A second pair of eyes", "for the doctor"], ["Science", "Sifting thousands", "of leads"], ["Programs", "Writing and fixing", "code"], ["Everyday", "Letters, translations,", "paperwork"]], "human": "A competent person checks the result"},
+  LBL4:{"rows": [["Science", "200 million proteins described", "Life’s building blocks, studied for 50 years"], ["Weather", "Forecasts on 1,000 times less energy", "In service in Europe since 2025"], ["Languages", "Translating between 200+ languages", "From an ordinary phone"], ["Accessibility", "Describing a photo to a blind person", "Reading a menu, a label, a letter"]]},
+  LBL5:{"stage": ["Strokes", "Shapes", "Animal"], "cells": ["first cells", "next cells", "last cells"], "nobody": "Nobody gives it the list of clues", "finds": "It discovers them during training", "err": "Mistakes", "seen": "Examples seen", "pc": "%", "ticks": ["1", "1,000", "1 million"], "errNow": "Mistakes: {n}%", "startR": "At the start: wrong one time in two", "endR": "After millions of tries, nearly always right", "seenSet": "Seen during training", "newOne": "Never seen", "ansCat": "Its answer: cat", "realTest": "The real test: new examples", "byHeart": "By heart: lost when the cat is new", "learned": "Really learned: it recognises it", "train": "Training", "trainSub": "weeks of computing", "use": "Use", "useSub": "your questions", "moving": "The dials are moving", "frozen": "Dials frozen", "questions": "Questions", "noLearn": "When you talk to it, it no longer learns", "cutoff": "Its knowledge stops at a date"},
+  LBL6:{"given": "What it is given", "tags": ["cat", "not a cat", "cat"], "noWord": "No label ever says “ears”", "weight": "Importance given to this pattern", "grows": "Each time it helps, it is strengthened", "born": "The “pointed ears” clue appeared by itself"},
+  LBL7:{"inCell": "Inside one cell", "hNum": "number", "hDial": "dial", "rows": [["0.8", "2", "1.6"], ["0.5", "1", "0.5"], ["0.1", "−3", "−0.3"]], "total": "Total", "sum": "1.8", "next": "next cell", "oneCell": "One cell: 3 multiplications, 1 addition", "wholeAI": "An AI: billions of them, chained together", "err": "Error", "dial": "Value of one dial", "look": "Look at the slope…", "stepTxt": "…then take a small step downhill", "stepN": "Step {n}", "bottom": "At the bottom of the valley the error is smallest", "real": "In reality: billions of dials at once", "manyDials": "Billions of dials", "manyEx": "Billions of examples", "astro": "An astronomical number of calculations", "one": "A single computer", "oneT": "thousands of years", "many": "Thousands of chips", "manyT": "a few weeks", "centre": "A data centre: thousands of chips working in parallel", "phone": "Your phone", "dc": "Data centre", "q": "your question", "ans": "the answer, word by word", "eachWord": "Every word passes through billions of dials again", "tooBig": "Too heavy for a phone: the computing happens far away", "pipe": ["Voice", "Text", "Numbers", "Picture"], "pipeSub": ["you speak", "transcription", "map of words", "cleaning"], "said": ["“a ginger", "cat”"], "nums": ["0.2", "−1.3", "0.7", "…"], "l1": "The voice first becomes text", "l2": "The text becomes numbers", "l3": "Those numbers guide every pass", "sameFog": "The same starting fog", "pA": "“a ginger cat”", "pB": "“a grey cat”", "diff": "Same start, different words, different picture"},
+  LBL8:{"report": "A school report", "hMark": "mark", "hCoef": "weighting", "subj": [["Final exam", "12", "4", "48"], ["Coursework", "15", "2", "30"], ["Presentation", "18", "1", "18"]], "total": "Total", "sum": "96", "c1": "The weighting says what counts most", "c2": "In an AI, the dials are these weightings", "c3": "Learning means finding the right weightings", "known": "Known examples", "ex": ["5 km → 10 €", "10 km → 20 €", "20 km → 40 €"], "formula": "Its formula", "price": "price =", "perKm": "× km", "trial": "Test: a 10 km ride", "truth": "True price", "guess": "Its forecast", "eur": " €", "errL": "Error: {e} €", "low": "too low: turn it up a little", "found": "It found it alone: 2 € per km", "newTrip": "A ride never seen: 7 km → 14 €", "nobody": "Nobody gave it the fare", "vals": ["1.0", "1.5", "1.8", "1.9", "2.0"], "shower": "Adjusting the shower", "cold": "cold", "hot": "hot", "ideal": "ideal 38 °C", "deg": " °C", "msgs": ["Too cold: turn towards hot", "Too hot: turn back a little", "Still a little cold", "A little too hot", "Nearly there", "Just right"], "corr": "Corrections", "smaller": "Smaller and smaller corrections"},
+  LBL9:{"ex": "Examples", "chip": "Chip", "tags": ["+0.3", "+0.1", "+0.4", "+0.2"], "mean": "Average: +0.25", "ph": ["Each chip receives its share of examples", "Each one works out the correction it proposes", "The proposals are averaged", "Every copy receives the same correction"], "again": "Then it all starts again, millions of times"},
+  LBL10:{
+  fbReq:"How do I fix a squeaky door?",fbA:"Answer A",fbATxt:"Buy a new house.",fbB:"Answer B",fbBTxt:"A drop of oil on the hinge.",fbPick:"Person picks B",fbFoot:"Thousands of choices teach it to be helpful and safe",
+  tkTop:"What we see: 10 letters",tkWord:"strawberry",tkMid:"What the AI gets: 3 puzzle tiles",tkTiles:["straw","ber","ry"],tkNums:["412","89","27"],tkQ:"How many r’s in strawberry?",tkFoot:"It sees 3 tiles, not 10 letters — so it can miscount",
+  cwTop:"Its working memory (a desk)",cwDesk:"Desk (fits 4 pages)",cwGone:"Forgotten",cwF1:"When the desk is full, the oldest pages slide off",cwF2:"Tip: start a fresh chat for a new topic",
+  mmIn:["Photo","Voice","Text"],mmOut:"Reply aloud",mmL1:"That’s lavender!",mmL2:"Water it lightly.",mmF1:"One AI handles pictures, voice and text",mmF2:"No need to switch between separate tools",
+  biLeft:"Examples given",biLSub:"Mostly one group",biRight:"Its guesses",biR1:"Mostly right",biR2:"More mistakes",biF1:"It learns the habits in its examples",biF2:"Lopsided examples lead to lopsided answers",
+  prGood:"Safe to share",prGL:["Recipes & ideas","General questions","A birthday card"],prBad:"Keep private",prBL:["Passwords & PINs","Bank numbers","Health records"],prFoot:"Treat a public chat like a postcard, not a safe",
+  agReq:"Find a morning train to Lyon",agSteps:["1. Plan","2. Search","3. Check","4. Ask you"],agFound:"Found: 9:10 train — 45 €",agAsk:"Shall I book this ticket for you?",agYes:"Yes, book it",agNo:"No",agFoot:"A keen helper — but you give the final nod",
+  rbGood:"Easy for AI",rbGL:["Playing chess","Translating","Writing poems"],rbHard:"Hard for AI",rbHL:["Folding a jumper","Tying shoelaces","A messy kitchen"],rbFoot:"Our hands and eyes are still marvels",
+  enTrain:"Training a giant AI",enTSub:"like a small town, for weeks",enQ:"One everyday question",enQSub:"like a light bulb for a few minutes",enScale:"(not to scale)",enP1:"Smaller AIs are getting nimble",enP2:"enough to run right on a phone",
+  fkTop:"Surprising photo, video or phone call?",fkRows:[["Pause","If it shocks or rushes you, take a breath"],["Check the source","Look for a trusted news site or official page"],["Call them back","Loved one asking for money? Hang up and ring them"]],fkFoot:"A calm check beats any trick"
+}
+};
+const DA={"html":{"title":"Sådan virker AI","sub":"Seks kapitler på to til fire minutter hver, som du kan se i dit eget tempo","back":"Tilbage","next":"Næste","lst":"Kapitler","ctlAria":"Afspilning","stepsAria":"Trin i dette kapitel","chapsAria":"Kapitler","langAria":"Sprog","note1":"Et forenklet billede. Procenterne og eksemplerne er opdigtede for at illustrere, undtagen i trin 3 i kapitel 5.","note2":"Virkelige eksempler i kapitel 5: AlphaFold-databasen (proteiner), det europæiske center ECMWF (vejr), Google Oversæt (sprog), Be My Eyes (billedbeskrivelser).","chMeta":["8 trin · 3 min","9 trin · 4 min","11 trin · 4 min","6 trin · 3 min","7 trin · 3 min","4 trin · 2 min"]},"CHAPS":[["At lære af eksempler",8],["Matematikken og maskinerne",9],["At læse og skrive",11],["Billeder og videoer",6],["Sådan bruger du den klogt",7],["AI i den virkelige verden",4]],"UI":{"where":"Kapitel {c} · trin {j} af {n}","step":"Trin","chap":"Kapitel","nextCh":"Næste kapitel","restart":"Forfra","play":"Afspil","pause":"Pause"},"CAP":[["Den lærer af eksempler","I stedet for at få trin-for-trin-regler lærer en moderne AI af et enormt antal eksempler, som ofte har det rigtige svar med. Den gætter, får besked når den tager fejl, og bliver en lille smule bedre hver gang.","Animation: eksempelbilleder sendes ind i AI’en, som gætter hvad de viser. Andelen af rigtige gæt stiger."],["For den er alting tal","En computer ser ikke et billede og læser ikke et ord. Den kan kun arbejde med tal. Et foto bliver til et gitter af tal — ét for hver lille prik i billedet. Tekst og lyd bliver oversat på samme måde.","Animation: til venstre et lille billede af en kat lavet af store firkanter; til højre det samme gitter fyldt med cifre fra 0 til 9."],["En lille pointtæller","Tænk på en dommer, der tæller point. En lille celle kigger efter nogle få spor. Hvert spor giver point, for eller imod. Den lægger pointene sammen, og totalen afgør svaret. En AI er bygget af millioner af disse små pointtællere.","Animation: et billede af en kat og derefter en hund tjekkes mod tre spor. Hvert spor lægger point til eller trækker fra på en skala fra ikke en kat til kat."],["At lære betyder at justere pointene","Ingen fortæller AI’en, hvor mange point hvert spor er værd. Den starter med tilfældige værdier og gætter forkert. Efter hver fejl skubbes værdierne lidt i den rigtige retning, som små drejeknapper. I virkeligheden er hvert skub bittelille og gentages milliarder af gange.","Animation: AI’en svarer forkert på en hund og derefter på en kat. Efter hver fejl ændres pointene for sporene, og de næste to svar er rigtige."],["Den finder selv sporene","I virkeligheden giver ingen den en liste med spor. De første celler fanger simple streger, de næste sætter dem sammen til former som et øre eller et øje, og de sidste genkender hele dyret. Sporene bygger sig selv op under træningen.","Animation: tre kasser fra venstre mod højre. Simple streger, derefter former som et øre, et øje og knurhår, og til sidst et helt katteansigt."],["Hvem fortalte den om ører?","Ingen. Billederne har kun etiketten “kat” eller “ikke en kat”. Fordi to trekanter øverst på et rundt hoved hjælper med at spotte katte, styrkes de drejeknapper der reagerer på den form ved hver rettelse. AI’en har ikke ordet “øre”, kun et nyttigt mønster. Den kan også fange et forkert spor, som sofaen kattene sidder i.","Animation: tre billeder mærket kat, ikke en kat, kat, og ingen nævner ører. Nedenunder styrkes et mønster af to trekanter på et rundt hoved."],["Millioner af gentagelser","I starten er drejeknapperne tilfældige, og den tager fejl hver anden gang. Hvert eksempel giver en lille rettelse. Efter tusinder og siden millioner af eksempler bliver fejl sjældne. Ligesom et barn der lærer at læse — bare med enormt mange flere gentagelser.","Animation: en kurve over fejl, der starter på 50 procent og falder mod få procent, mens antallet af sete eksempler vokser fra én til en million."],["At lære er ikke at læse op udenad","For at finde ud af om den virkelig har lært det, testes den på eksempler den aldrig har set. Hvis den bare har husket billederne udenad, fejler den. Hvis den har fanget, hvad der gør en kat til en kat, genkender den den også fra en ny vinkel. Det er den test, der tæller.","Animation: til venstre tre katte set under træning; til højre en skæv kat den aldrig har set før, som AI’en alligevel genkender som en kat."],["Indeni handler det om at gange og lægge sammen","Det meste af AI hviler på én meget simpel udregning, gentaget et gigantisk antal gange. Hver celle ganger de tal den modtager med sine drejeknapper, lægger dem sammen, justerer resultatet med et simpelt filter og sender det videre. Ingen skrevne regler, intet leksikon — kun milliarder af drejeknapper.","Animation: inde i én celle ganges tre tal med hver sin drejeknap, resultaterne lægges sammen, og totalen 1,8 sendes videre til næste celle."],["Som vægtede karakterer i skolen","Du kender allerede udregningen fra skolen. Hver karakter ganges med sin vægt, og det hele lægges sammen. Vægten siger, hvad der tæller mest. I en AI spiller drejeknapperne præcis den rolle, og at lære handler om at finde de rigtige vægte.","Animation: et karakterskema. Tre karakterer ganges med hver sin vægt og lægges sammen til i alt 96."],["Et eksempel: at lære taxaprisen","Giv en AI nogle få ture med deres pris, uden at fortælle den kilometerprisen. Den starter med en tilfældig drejeknap, gætter en pris, sammenligner med den rigtige og retter lidt. Efter få forsøg står drejeknappen på 2: den har selv fundet prisen pr. kilometer og kan forudsige en tur den aldrig har set.","Animation: ud fra tre ture og deres priser justerer AI’en én drejeknap fra 1 op til 2, til dens gæt på en tur på 10 kilometer rammer de 20 kr."],["Som at justere bruseren","Du gør det hver morgen. Vandet er for koldt, så du drejer mod varmt. For varmt, så drejer du lidt tilbage. Forskellen fortæller dig, hvilken vej du skal rette, og dine bevægelser bliver mindre og mindre, indtil temperaturen er rigtig. En AI indstiller sine milliarder af drejeknapper på samme måde.","Animation: en bruserhane og en temperaturskala. Vandet går fra 20 grader til 46, 33, 41, 37 og til sidst de ideelle 38, med mindre og mindre rettelser."],["Nedad bakke, skridt for skridt","Det er det billede, matematikere bruger. Fejlen er et landskab af bakker, og AI’en er en vandrer i tåge: den mærker hældningen under fødderne, tager et lille skridt nedad og gentager. Efter millioner af skridt når den bunden af dalen, hvor fejlen er mindst. Det kaldes gradientnedstigning.","Animation: en dalformet kurve viser fejlen for hver værdi af én drejeknap. En kugle ruller ned i små skridt mod bunden."],["Hvorfor så mange computere?","Træning er den lille rettelsesudregning gentaget for milliarder af drejeknapper og milliarder af eksempler. Én computer ville skulle bruge tusinder af år. Derfor deles arbejdet mellem tusinder af specialiserede chip, der regner samtidig i store datacentre, som bruger meget strøm.","Animation: milliarder af drejeknapper gange milliarder af eksempler giver et astronomisk antal udregninger. Én computer tager tusinder af år, tusinder af chip nogle få uger."],["At dele arbejdet, som et hold rettere","Forestil dig tusind rettere foran et bjerg af opgaver: hver tager en bunke, og bagefter samles bemærkningerne. På samme måde har hver chip en identisk kopi af drejeknapperne og regner den rettelse ud, som dens eksempler foreslår. Forslagene tages gennemsnittet af, og alle kopier opdateres. En model, der er for stor til én chip, skæres også i stykker.","Animation: en bunke eksempler deles ud til fire chip. Hver foreslår en rettelse, forslagene midles, og alle fire kopier drejer lige meget."],["Den lærer én gang, og så sættes den i arbejde","Læringen sker, før den tages i brug: ugers regning på tusinder af computere. Derefter fryses drejeknapperne. Når du taler med den, bruger den hvad den har lært — uden at lære mere. Derfor stopper dens viden ved en bestemt dato, medmindre den kan søge på nettet.","Animation: en tidslinje i to dele. Under træningen drejer tre knapper; så lukkes en hængelås, knapperne stopper, og spørgsmål ankommer under brug."],["Når AI’en svarer: dit spørgsmål rejser","Når de mest kraftfulde AI’er er færdigtrænet, kan de ikke være på en telefon: deres milliarder af drejeknapper ligger på store maskiner. Dit spørgsmål sendes over internettet til et datacenter, hvor hvert ord i svaret igen skal gennem milliarder af drejeknapper, og så kommer svaret tilbage ord for ord. Derfor skal du som regel have netforbindelse.","Animation: et spørgsmål sendes fra en telefon over internettet til et datacenter, og svaret kommer tilbage ord for ord."],["En chat-AI har lært ved at læse","Assistenter som Claude eller ChatGPT blev først trænet på en enorm mængde tekst — meget mere end et menneske kunne nå at læse på tusind liv — ved at skjule næste ord, gætte det, tjekke og justere drejeknapperne. Bagefter blev de finpudset med menneskers hjælp, så de svarer venligt og nyttigt.","Animation: sætninger strømmer ind i AI’en. Nedenunder prøver den at gætte et skjult ord, til den rammer rigtigt."],["Den lærer god opførsel af mennesker","At læse alt på internettet er ikke nok: den kunne stadig være uhøflig eller ubehjælpsom. Derfor sammenligner rigtige mennesker to svar og vælger det bedste, igen og igen. Lidt efter lidt lærer AI’en at være høflig, hjælpsom og at sige nej til farlige ting.","Animation: spurgt hvordan man fikser en knirkende dør, giver AI’en to svar. Et menneske vælger det hjælpsomme, og drejeknapperne justeres."],["Ord får en plads på et kort","AI’en giver hvert ord en plads på en slags kort. Ord der bruges på samme måde ender tæt på hinanden: kat ved hund, brød ved ost. Et nyt ord som tiger finder sin plads blandt dyrene. Det er sådan AI’en får en fornemmelse af, hvad ord betyder.","Animation: ord dukker op på et kort og samler sig i dyr, mad og byer. Et nyt ord, tiger, flytter ind ved dyrene."],["Den læser i brikker, ikke bogstaver","En AI læser faktisk ikke bogstav for bogstav — og heller ikke altid hele ord. Den hakker teksten op i små brikker, som puslespilsbrikker, og giver hver brik et tal. Derfor kan den skrive et flot brev og alligevel tælle bogstaverne i et enkelt ord forkert.","Animation: ordet jordbærtærte deles i tre brikker, jord, bær og tærte, hver lavet om til et tal, som viser hvorfor AI’en kan tælle bogstaver forkert."],["De andre ord giver meningen","Mange ord har mere end én betydning. For at vælge den rigtige kigger AI’en på de andre ord i sætningen, ligesom vi gør. “Katten” og “fangede” peger på dyret. “Klik” og “skærmen” peger på computermusen. Det kalder ingeniører opmærksomhed.","Animation: i to sætninger bliver ordet mus koblet til de nærliggende ord, der afgør betydningen — dyret i den ene, computermusen i den anden."],["Den skriver ét ord ad gangen","Når du stiller et spørgsmål, regner den ud hvilket ord der sandsynligvis kommer som det næste, skriver det og gentager. Den vælger med et lille strejf af tilfældighed, så det samme spørgsmål kan give lidt forskellige svar.","Animation: en sætning vokser ét ord ad gangen. Ved hvert hul viser søjler, hvor sandsynligt hvert ord er."],["Fra ét ord til en hel tekst","For at skrive et brev eller et resumé gentager den den samme sløjfe: den genlæser din besked og alt hvad den har skrevet indtil nu, vælger næste ord, tilføjer det og starter forfra. Ved at genlæse alt hver gang holder den den røde tråd og tonen.","Animation: bedt om et takkekort skrives et brev ord for ord, mens tre felter lyser op på skift: genlæser alt, vælger et ord, tilføjer det."],["Et skrivebord af begrænset størrelse","Under en samtale har AI’en jeres chat liggende fremme på en slags skrivebord. Bordet er stort, men ikke uendeligt. Hvis en samtale bliver meget lang, glider de ældste sider ud over kanten — og så glemmer AI’en, hvad du sagde i begyndelsen.","Animation: nummererede sider fra en chat lander på et skrivebord. Når bordet er fyldt, glider de ældste sider ud over venstre kant og forsvinder."],["At skrive et program er også at skrive","Et program er en liste med instrukser til computeren, skrevet i et meget strengt sprog. AI’en har læst millioner af dem, så den skriver et program ligesom den skriver et brev: linje for linje. Med de rigtige værktøjer kan den køre det, læse fejlbeskeden og rette det.","Animation: bedt om et program der siger hej, skrives to linjer kode bogstav for bogstav, og computeren viser Hej Birgit."],["At løse en opgave trin for trin","Stillet over for en svær opgave gætter moderne ræsonnerende AI’er ikke svaret i ét hug. De skriver først kladdearbejde ned, ét skridt ad gangen, og konkluderer derefter. Til regnestykker eller nye fakta kan de bruge værktøjer: en lommeregner, en søgning eller et lille program.","Animation: for at regne et ankomsttidspunkt ud skriver AI’en to trin kladde, før den giver svaret, og derefter dukker tre værktøjer op: lommeregner, søgning, program."],["Hvorfor den nogle gange tager fejl","Den slår ikke ting op i et leksikon. Den gætter den mest sandsynlige fortsættelse. Hvis et udbredt forkert svar virker mere sandsynligt end det rigtige, siger den det med samme selvsikkerhed. Dette eksempel er opdigtet, men mekanismen er virkelig.","Animation: spurgt om Australiens hovedstad får ordet Sydney den længste søjle, og AI’en svarer Sydney, hvilket er forkert."],["Til billeder lærer den at rydde op","Den vises millioner af fotos, hvert med en lille tekst. De dækkes lidt efter lidt af tilfældigt flimmer, ligesom et dårligt indstillet fjernsyn, og den øver sig i at fjerne lidt af flimmeret. Med tiden ved den, hvordan en kat, et ansigt eller en solnedgang ser ud.","Animation: et billede af en rød kat dækkes af flimmer i fire trin til en tåge af prikker. Derefter modtager AI’en et flimret billede og sender et renere tilbage."],["Fra stemme til tekst, fra tekst til billede","Hvis du taler, skriver en første AI din stemme om til tekst. Teksten laves om til tal ved hjælp af kortet over ord. De tal styrer skabelsen af billedet: i hver oprydning trækker de tågen mod det, du beskrev.","Animation: fire kasser, stemme, tekst, tal og billede. Stemmen bliver til tekst, teksten til tal, og tallene styrer oprydningen af et billede."],["At lave et billede ud af tågen","For at lave et billede starter den fra en tåge af tilfældige prikker. Styret af din beskrivelse fjerner den flimmeret lidt efter lidt, snesevis af gange, indtil billedet træder frem. Det er ikke et foto fundet et sted: det er bygget fra bunden, runde for runde.","Animation: bedt om at tegne en rød kat ryddes en firkant med tilfældige prikker op runde efter runde, til den viser en rød kat."],["Samme tåge, andre ord, andet billede","Beskrivelsen afgør resultatet. Fra præcis den samme tåge giver “en rød kat” og “en grå kat” to forskellige billeder, fordi tallene fra teksten styrer hver runde. Og spørger du igen, skifter starttågen — så billedet bliver også nyt.","Animation: fra én starttåge giver to beskrivelser, en rød kat og en grå kat, to forskellige billeder."],["En video er rigtig mange billeder","En video er en række billeder, omkring fireogtyve i sekundet. AI’en henter dem alle frem af tågen sammen og sørger for, at hvert billede følger naturligt efter det forrige: bolden skal blive på sin bane. Det kræver enorm regnekraft, og derfor er disse videoer ofte korte.","Animation: fem billeder på en filmstrimmel kommer ud af tågen sammen og viser en hoppende bold, og derefter afspilles de som en lille video."],["At se, høre og tale samtidig","De nyeste AI’er behøver ikke et særskilt værktøj til hver sans. Én AI kan se på et foto fra din telefon, lytte til din stemme og svare højt — for eksempel oversætte et menukort på ferien eller fortælle, hvad en blomst i haven hedder.","Animation: et foto af en blomst, stemmebølger og et spørgsmål går alle ind i én AI, som svarer højt med blomstens navn og et plejeråd."],["Forstår den, hvad den gør?","Den har fanget meget fine sammenhænge mellem ord og idéer — nok til at ræsonnere om nye emner. Men den har ingen krop og intet levet liv: den ved alt, der er skrevet om kaffe, uden nogensinde at have smagt den. Kan det kaldes forståelse? Eksperterne er stadig uenige.","Animation: til venstre ordet kaffe forbundet til kop, morgen, varm, bitter og vågne; til højre en dampende kop den aldrig har smagt. Nedenunder spørgsmålet: forstår den, hvad den siger?"],["Hvor den allerede hjælper","I medicin giver den lægen et ekstra sæt øjne, og lægen beholder beslutningen. I videnskab hjælper den med at gennemgå tusindvis af spor. Den skriver og retter programmer, og hjælper i hverdagen med breve eller oversættelser. Hver gang er det bedst, at et kyndigt menneske tjekker resultatet.","Animation: fire felter, medicin, videnskab, programmer og hverdag, hver med et eksempel på hjælp."],["Hvad den allerede har opnået","Disse eksempler er virkelige. En AI forudsagde formen på 200 millioner proteiner — livets byggesten — et arbejde der ellers krævede lange eksperimenter. Europas vejrcenter har brugt AI til sine vejrudsigter siden 2025. Den oversætter mellem mere end 200 sprog og læser et foto eller et brev højt for blinde.","Animation: fire virkelige bedrifter dukker op én efter én: 200 millioner proteiner beskrevet, vejrudsigter med langt mindre energi, oversættelse mellem over 200 sprog og fotos beskrevet for blinde."],["Den kan kopiere vores blinde vinkler","Husker du, at den kun lærer af de eksempler vi giver den? Hvis eksemplerne er skæve — mest én slags mennesker eller én synsvinkel — tager AI’en samme vane til sig uden at mene noget ondt med det. Den spejler vores verden, med både fejl og mangler.","Animation: en skæv samling eksempler går ind i AI’en, som derefter giver præcise svar til den store gruppe og laver flere fejl for den lille."],["At spørge godt er det halve arbejde","AI’en kan ikke gætte, hvad du tænker på. Jo mere præcis du er (hvem det er til, hvilken tone, hvor langt), desto bedre bliver svaret. Og hvis svaret ikke passer dig, så sig det bare: den prøver gerne igen på en anden måde.","Animation: en vag besked, skriv et brev, får et standardsvar. En præcis besked med modtager, tone og længde får et skræddersyet svar."],["Hold dine hemmeligheder for dig selv","Husk at din besked rejser til et firmas computere og nogle gange kan blive gemt eller gennemgået for at forbedre AI’en. Skriv aldrig adgangskoder, bankoplysninger eller private lægepapirer i en offentlig chat. Tænk på den som et postkort, ikke et pengeskab.","Animation: to lister. Trygt at dele: opskrifter, almindelige spørgsmål, et fødselsdagskort. Hold privat: adgangskoder, bankoplysninger, private helbredspapirer."],["Nyttig, men ikke alvidende","AI er rigtig god til ord og billeder. Nogle assistenter kan også søge på nettet, hvilket mindsker fejl uden at fjerne dem helt. Et overraskende foto eller en video kan være lavet af AI. Ved helbred, penge eller jura bør du altid tjekke med et menneske, du stoler på.","Animation: to lister. God til at skrive, oversætte, opsummere og forklare. Husk: kan tage fejl, lyder sikker, falske billeder, tjek vigtige fakta."],["Fra at svare til at give en hånd","Indtil for nylig kunne en AI kun svare med tekst. Nu kan nogle AI’er tage skridt for dig: slå togtider op, sammenligne priser eller lave et udkast til en mail. Tænk på en ivrig hjælper — før den sender en besked eller køber noget, bør du stadig give det sidste nik.","Animation: bedt om at finde et morgentog planlægger, søger og tjekker AI’en, og spørger om lov før den bestiller."],["Når AI får en krop","I dag bevæger AI sig også ud i den fysiske verden: biler der hjælper med at styre, robotter på lagre og hjælpere på hospitaler. Overraskende nok var skak og digte lette for AI, mens det stadig er meget svært at folde en trøje eller binde snørebånd — vores hænder og øjne er små vidundere.","Animation: to kolonner. Let for AI: skak, oversætte, skrive digte. Stadig svært for AI: folde en trøje, binde snørebånd, et rodet køkken."],["Energien bag skærmen","At træne en kæmpe AI kræver store datacentre, som bruger lige så meget strøm som en lille by — plus vand til at køle chip’ene. Ét enkelt hverdagsspørgsmål bruger langt mindre, omtrent som en pære der lyser et par minutter. Samtidig bliver mindre AI’er hurtige nok til at køre direkte på en telefon.","Animation: to søjler der sammenligner det store energiforbrug ved træning med det lille forbrug ved ét spørgsmål, samt en lille AI der får plads i en telefon."],["Sådan spotter du en AI-forfalskning","AI kan nu lave overbevisende fotos, videoer og endda efterligne stemmer. Skæve fingre eller underlig tekst plejede at afsløre dem, men de tegn forsvinder. I dag er den bedste vane enkel: hold en pause hvis noget chokerer dig, tjek hvem der har delt det, og hvis en du kender ringer og beder om penge, så læg på og ring tilbage.","Animation: tre rolige tjek dukker op én efter én: hold pause ved chok, tjek kilden, og ring tilbage hvis en stemme beder om penge."]],"LBL0":{"cat":"kat","dog":"hund","ex":"Eksempler","guess":"Dens gæt","right":"Rigtigt","wrong":"Forkert","acc":"Rigtige gæt","seen":"Eksempler set: ","mil":"millioner","sep":".","see":"Hvad vi ser","gets":"Hvad den får","scale":"0 = lys, 9 = mørk","sq64":"64 felter = 64 tal","src":"Bøger, artikler, websider","sent":["Katten sad på måtten.","Godmorgen, hvordan går det?","Det regnede hele dagen.","Tilsæt to æg og rør rundt.","Der var engang…","Toget kører klokken tolv.","Tak for dit brev.","Vandet koger ved 100 °C.","Hun åbnede vinduet.","Vi ses på søndag."],"exLbl":"Øvelse: gæt det skjulte ord","pre":"Der var","tries":[["?",-1,0],["kat",0,1],["dør",0,3.5],["engang",1,6]],"boxW":76,"wm":[["kat",38,92],["brød",250,74],["Paris",150,216],["hund",108,114],["ost",276,112],["Rom",212,240],["kanin",52,134],["æble",232,128],["Madrid",118,250]],"gr":[["dyr",88,108,82,48,54],["mad",278,102,78,46,50],["byer",176,236,88,34,286]],"newW":"tiger","newLbl":"nyt ord","same":"Lignende betydning = naboer på kortet","at":[{"s":0.5,"y":96,"w":["Katten","fangede","en","lille","mus."],"h":4,"to":[0,1],"tag":"Her: dyret"},{"s":7,"y":208,"w":["Klik","på","skærmen","med","en","mus."],"h":5,"to":[0,2],"tag":"Her: computermusen"}],"ctx":"Samme ord, anden betydning: sammenhængen afgør det","pre4":"Efter maden drikker vi","r":[{"s":0.8,"pick":"kaffe","c":[["kaffe",61],["te",27],["vin",10],["suppe",2]]},{"s":5.8,"pick":"sammen","c":[["sammen",44],["og",33],["udenfor",21],["gul",2]]}],"qNext":"Hvilket ord kommer nok næst?","soOn":"…og sådan fortsætter den, ord for ord.","qLbl":"Spørgsmål","qTxt":"Hvad er hovedstaden i Australien?","likely":"Mest sandsynlige ord","hc":[["Sydney",52],["Canberra",45],["Melbourne",3]],"ans":"Dens svar: Sydney","wrongE":"Forkert: hovedstaden er Canberra.","pred":"Den gættede. Den tjekkede ikke.","goodH":"God til","mindH":"Husk","good":["Skrive","Oversætte","Opsummere","Forklare"],"mind":["Kan tage fejl","Lyder sikker","Falske billeder","Tjek fakta"],"net":"Internettet"},"LBL":{"q":"Er det en kat?","sub":"Den tjekker tre spor","yes":"Dens svar: en kat","no":"Dens svar: ikke en kat","clues":["Spidse ører","Knurhår","Hængeører"],"pt":"point","pts":"point","neg":"Ikke kat","pos":"Kat","ans":"Dens svar","acat":"En kat","anot":"Ikke en kat","right":"Rigtigt","wcat":"Forkert: det var en kat","wdog":"Forkert: det var en hund","clue":"Spor","points":"Point","fix":"Fejl: pointene bliver justeret","done":"Nu giver pointene de rigtige svar","real":"En rigtig AI har milliarder af disse drejeknapper"},"LBL2":{"req":"Din besked","txtReq":"Skriv et takkekort til Birgit","letter":[["Kære","Birgit,"],["tak","for","den","dejlige","middag."],["Vi","havde","en","skøn"],["aften."]],"loop":["Genlæser alt","Vælger et ord","Tilføjer det"],"fast":"Hundredvis af ord på få sekunder","n1":"1. Fotos dækkes af flimmer","n2":"2. Den øver sig i at rydde op","photo":"foto","fog":"tåge","legend":"Tekst: “en rød kat”","imgReq":"Tegn en rød kat","start":"I starten: tåge","pass":"Oprydning: runde {n} af 30","made":"Et billede der er bygget, ikke fundet","vidReq":"Film en hoppende bold","together":"Alle billederne ryddes op sammen","strip":"Fem billeder fra videoen","result":"Resultat","fps1":"24 billeder","fps2":"i sekundet","vague":"Vag besked","vagueReq":"“Skriv et brev.”","vagueRes":"Et standardsvar der passer til alt","precise":"Præcis besked","preciseReq":["“Skriv en kort, varm hilsen","for at takke min nabo Birgit.”"],"details":["Til hvem","Hvilken tone","Hvor langt"],"preciseRes":"Et skræddersyet svar"},"LBL3":{"codeReq":"Et program der siger hej","codeLbl":"Programmet skrevet af AI’en","code":["name = \"Birgit\"","print(\"Hej \" + name)"],"runs":"Computeren kører det","out":"Hej Birgit","isText":"Et program er også tekst","fixes":"Hvis der er en fejl, læser den den og retter den","probReq":"Afgang 9:15, rejse 2 t 50. Ankomst?","draft":"Dens kladde","work":["9:15 + 2 t = 11:15","11:15 + 50 min = 12:05"],"answer":"Ankomst: 12:05","toolsLbl":"Dens værktøjer","tools":["Lommeregner","Søgning","Program"],"fewer":"Trin for trin laver den færre fejl","hub":"kaffe","sat":["kop","morgen","varm","bitter","vågne"],"knows":"Den kender alle forbindelserne","never":"Den har aldrig smagt den","q":"Forstår den, hvad den siger?","debate":"Eksperterne er stadig uenige","uses":[["Medicin","Et ekstra sæt øjne","for lægen"],["Videnskab","Gennemgår tusindvis","af spor"],["Programmer","Skriver og retter","kode"],["Hverdag","Breve, oversættelser,","papirarbejde"]],"human":"Et kyndigt menneske tjekker resultatet"},"LBL4":{"rows":[["Videnskab","200 millioner proteiner beskrevet","Livets byggesten, studeret i 50 år"],["Vejr","Vejrudsigter med 1.000 gange mindre energi","I drift i Europa siden 2025"],["Sprog","Oversætter mellem 200+ sprog","Fra en almindelig telefon"],["Tilgængelighed","Beskriver et foto for en blind person","Læser et menukort, en etiket, et brev"]]},"LBL5":{"stage":["Streger","Former","Dyr"],"cells":["første celler","næste celler","sidste celler"],"nobody":"Ingen giver den listen med spor","finds":"Den opdager dem under træningen","err":"Fejl","seen":"Eksempler set","pc":"%","ticks":["1","1.000","1 million"],"errNow":"Fejl: {n}%","startR":"I starten: forkert hver anden gang","endR":"Efter millioner af forsøg, næsten altid rigtig","seenSet":"Set under træning","newOne":"Aldrig set","ansCat":"Dens svar: kat","realTest":"Den rigtige test: nye eksempler","byHeart":"Udenad: fortabt når katten er ny","learned":"Virkelig lært: den genkender den","train":"Træning","trainSub":"ugers regning","use":"Brug","useSub":"dine spørgsmål","moving":"Drejeknapperne bevæger sig","frozen":"Drejeknapper frosne","questions":"Spørgsmål","noLearn":"Når du taler med den, lærer den ikke mere","cutoff":"Dens viden stopper ved en dato"},"LBL6":{"given":"Hvad den får","tags":["kat","ikke kat","kat"],"noWord":"Ingen etiket nævner nogensinde “ører”","weight":"Vægt givet til dette mønster","grows":"Hver gang det hjælper, styrkes det","born":"Sporet “spidse ører” opstod helt af sig selv"},"LBL7":{"inCell":"Inde i én celle","hNum":"tal","hDial":"knap","rows":[["0,8","2","1,6"],["0,5","1","0,5"],["0,1","−3","−0,3"]],"total":"Total","sum":"1,8","next":"næste celle","oneCell":"Én celle: 3 gangestykker, 1 plusstykke","wholeAI":"En AI: milliarder af dem, koblet sammen","err":"Fejl","dial":"Værdi af én knap","look":"Kig på hældningen…","stepTxt":"…og tag et lille skridt nedad","stepN":"Skridt {n}","bottom":"I bunden af dalen er fejlen mindst","real":"I virkeligheden: milliarder af knapper på én gang","manyDials":"Milliarder af knapper","manyEx":"Milliarder af eksempler","astro":"Et astronomisk antal udregninger","one":"Én computer","oneT":"tusinder af år","many":"Tusinder af chip","manyT":"nogle få uger","centre":"Et datacenter: tusinder af chip der arbejder parallelt","phone":"Din telefon","dc":"Datacenter","q":"dit spørgsmål","ans":"svaret, ord for ord","eachWord":"Hvert ord passerer gennem milliarder af knapper igen","tooBig":"For tung til en telefon: regningen sker langt væk","pipe":["Stemme","Tekst","Tal","Billede"],"pipeSub":["du taler","afskrivning","ordkort","oprydning"],"said":["“en rød","kat”"],"nums":["0,2","−1,3","0,7","…"],"l1":"Stemmen bliver først til tekst","l2":"Teksten bliver til tal","l3":"Tallene styrer hver runde","sameFog":"Den samme starttåge","pA":"“en rød kat”","pB":"“en grå kat”","diff":"Samme start, andre ord, andet billede"},"LBL8":{"report":"Et karakterskema","hMark":"karakter","hCoef":"vægt","subj":[["Skriftlig prøve","12","4","48"],["Opgaver","15","2","30"],["Fremlæggelse","18","1","18"]],"total":"Total","sum":"96","c1":"Vægten siger, hvad der tæller mest","c2":"I en AI er drejeknapperne disse vægte","c3":"At lære betyder at finde de rigtige vægte","known":"Kendte eksempler","ex":["5 km → 10 kr.","10 km → 20 kr.","20 km → 40 kr."],"formula":"Dens formel","price":"pris =","perKm":"× km","trial":"Test: en tur på 10 km","truth":"Rigtig pris","guess":"Dens gæt","eur":" kr.","errL":"Fejl: {e} kr.","low":"for lav: drej lidt op","found":"Den fandt det selv: 2 kr. pr. km","newTrip":"En ny tur: 7 km → 14 kr.","nobody":"Ingen gav den prisen","vals":["1,0","1,5","1,8","1,9","2,0"],"shower":"At justere bruseren","cold":"koldt","hot":"varmt","ideal":"ideel 38 °C","deg":" °C","msgs":["For koldt: drej mod varmt","For varmt: drej lidt tilbage","Stadig lidt koldt","Lidt for varmt","Næsten der","Helt perfekt"],"corr":"Rettelser","smaller":"Mindre og mindre rettelser"},"LBL9":{"ex":"Eksempler","chip":"Chip","tags":["+0,3","+0,1","+0,4","+0,2"],"mean":"Gennemsnit: +0,25","ph":["Hver chip får sin del af eksemplerne","Hver regner den rettelse ud den foreslår","Forslagene midles sammen","Alle kopier får den samme rettelse"],"again":"Så starter det hele forfra, millioner af gange"},"LBL10":{"fbReq":"Hvordan fikser man en knirkende dør?","fbA":"Svar A","fbATxt":"Køb et nyt hus.","fbB":"Svar B","fbBTxt":"En dråbe olie på hængslet.","fbPick":"Menneske vælger B","fbFoot":"Tusindvis af valg lærer den at være hjælpsom og sikker","tkTop":"Hvad vi ser: 12 bogstaver","tkWord":"jordbærtærte","tkMid":"Hvad AI’en får: 3 puslespilsbrikker","tkTiles":["jord","bær","tærte"],"tkNums":["412","89","27"],"tkQ":"Hvor mange r’er er der i jordbærtærte?","tkFoot":"Den ser 3 brikker, ikke 12 bogstaver — så den kan tælle forkert","cwTop":"Dens arbejdshukommelse (et skrivebord)","cwDesk":"Skrivebord (plads til 4 sider)","cwGone":"Glemt","cwF1":"Når bordet er fyldt, glider de ældste sider af","cwF2":"Tip: start en ny chat til et nyt emne","mmIn":["Foto","Stemme","Tekst"],"mmOut":"Svarer højt","mmL1":"Det er lavendel!","mmL2":"Vand den let.","mmF1":"Én AI klarer billeder, stemme og tekst","mmF2":"Ingen grund til at skifte mellem værktøjer","biLeft":"Eksempler givet","biLSub":"Mest én gruppe","biRight":"Dens gæt","biR1":"Mest rigtig","biR2":"Flere fejl","biF1":"Den lærer vanerne i sine eksempler","biF2":"Skæve eksempler giver skæve svar","prGood":"Trygt at dele","prGL":["Opskrifter og idéer","Almindelige spørgsmål","Et fødselsdagskort"],"prBad":"Hold privat","prBL":["Adgangskoder og pinkoder","Bankoplysninger","Helbredspapirer"],"prFoot":"Behandl en offentlig chat som et postkort, ikke et pengeskab","agReq":"Find et morgentog til Aarhus","agSteps":["1. Plan","2. Søg","3. Tjek","4. Spørg dig"],"agFound":"Fundet: tog kl. 9:10 — 189 kr.","agAsk":"Skal jeg bestille billetten for dig?","agYes":"Ja, bestil","agNo":"Nej","agFoot":"En ivrig hjælper — men du giver det sidste nik","rbGood":"Let for AI","rbGL":["Spille skak","Oversætte","Skrive digte"],"rbHard":"Svært for AI","rbHL":["Folde en trøje","Binde snørebånd","Et rodet køkken"],"rbFoot":"Vores hænder og øjne er stadig små vidundere","enTrain":"At træne en kæmpe AI","enTSub":"som en lille by, i ugevis","enQ":"Ét hverdagsspørgsmål","enQSub":"som en pære i et par minutter","enScale":"(ikke i målestok)","enP1":"Mindre AI’er bliver kvikke nok","enP2":"til at køre direkte på en telefon","fkTop":"Overraskende foto, video eller opkald?","fkRows":[["Hold pause","Hvis noget chokerer eller skynder på dig, træk vejret"],["Tjek kilden","Find et troværdigt nyhedsmedie eller officiel side"],["Ring tilbage","Beder en du kender om penge? Læg på og ring op"]],"fkFoot":"Et roligt tjek slår ethvert trick"}};
+const LANGS={en:EN,da:DA};
+let lang='en';
+function setLang(code){
+  lang=LANGS[code]?code:'en';
+  const L=LANGS[lang];
+  CAP=L.CAP;CHAPS=L.CHAPS;UI=L.UI;LBL0=L.LBL0;LBL=L.LBL;LBL2=L.LBL2;LBL3=L.LBL3;LBL4=L.LBL4;LBL5=L.LBL5;LBL6=L.LBL6;LBL7=L.LBL7;LBL8=L.LBL8;LBL9=L.LBL9;LBL10=L.LBL10;
+  document.documentElement.lang=lang;
+  document.title=L.html.title;
+  $('title').textContent=L.html.title;
+  $('sub').textContent=L.html.sub;
+  $('back').textContent=L.html.back;
+  $('next').textContent=L.html.next;
+  $('lst').textContent=L.html.lst;
+  $('note1').textContent=L.html.note1;
+  $('note2').textContent=L.html.note2;
+  document.querySelector('.ctl').setAttribute('aria-label',L.html.ctlAria);
+  document.querySelector('.steps').setAttribute('aria-label',L.html.stepsAria);
+  document.querySelector('.chapters').setAttribute('aria-label',L.html.chapsAria);
+  chBtns.forEach((b,k)=>{
+    const tt=b.querySelector('.tt'),m=b.querySelector('.m');
+    if(tt)tt.textContent=CHAPS[k][0];
+    if(m)m.textContent=L.html.chMeta[k];
+  });
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang?'true':'false'));
+  try{localStorage.setItem('howai_lang',lang);}catch(_){}
+  shownCh=-1;
+  if(ready&&cv.width){ui();draw();}
+}
+function initialLang(){
+  try{
+    const q=new URLSearchParams(location.search).get('lang');
+    if(q==='da'||q==='en')return q;
+  }catch(_){}
+  try{
+    const s=localStorage.getItem('howai_lang');
+    if(s==='da'||s==='en')return s;
+  }catch(_){}
+  return navigator.language&&navigator.language.toLowerCase().startsWith('da')?'da':'en';
+}
+
+const $=id=>document.getElementById(id);
+const cv=$('stage'),ctx=cv.getContext('2d'),prog=$('prog'),play=$('play'),back=$('back'),next=$('next');
+const stepsNav=document.querySelector('.steps'),chBtns=[...document.querySelectorAll('.chapters button')];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={};
+let i=0,t=0,playing=false,raf=0,last=0;
+
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(x,a,b)=>cl((x-a)/(b-a));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const lerp=(a,b,x)=>a+(b-a)*x;
+const fm=n=>n<0?'−'+(-n):String(n);
+
+function colors(){const s=getComputedStyle(document.documentElement);['bg','surface','ink','muted','accent','warm','line','good','bad'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim());}
+function tx(s,x,y,size,color,o={}){
+  let f=size;const fam=o.display?DISPLAY:BODY,w=o.bold?700:400;
+  ctx.font=`${w} ${f}px ${fam}`;
+  if(o.max){const m=ctx.measureText(s).width;if(m>o.max){f=f*o.max/m;ctx.font=`${w} ${f}px ${fam}`;}}
+  ctx.fillStyle=color;ctx.textAlign=o.align||'left';ctx.textBaseline=o.base||'alphabetic';
+  ctx.globalAlpha=o.a==null?1:o.a;ctx.fillText(s,x,y);ctx.globalAlpha=1;
+}
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,Math.max(0,w),h,r);else ctx.rect(x,y,Math.max(0,w),h);}
+function dot(x,y,r,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1;}
+function mark(ok,x,y,s,a=1){
+  ctx.globalAlpha=a;ctx.lineWidth=3;ctx.strokeStyle=ok?C.good:C.bad;ctx.beginPath();
+  if(ok){ctx.moveTo(x-s,y);ctx.lineTo(x-s*.3,y+s*.7);ctx.lineTo(x+s,y-s*.8);}
+  else{ctx.moveTo(x-s*.7,y-s*.7);ctx.lineTo(x+s*.7,y+s*.7);ctx.moveTo(x+s*.7,y-s*.7);ctx.lineTo(x-s*.7,y+s*.7);}
+  ctx.stroke();ctx.globalAlpha=1;
+}
+function warn(x,y,a){
+  ctx.globalAlpha=a;ctx.strokeStyle=C.warm;ctx.fillStyle=C.warm;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.stroke();
+  ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,y-4.2);ctx.lineTo(x,y+1);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y+4.3,1.3,0,7);ctx.fill();ctx.globalAlpha=1;
+}
+function aiBox(x,y,s,g=0){
+  rr(x-g,y-g,s+2*g,s+2*g,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+  tx('AI',x+s/2,y+s/2+1,24,C.ink,{bold:1,display:1,align:'center',base:'middle'});
+}
+function eyes(x,y){ctx.fillStyle=C.ink;for(const d of[-5,5]){ctx.beginPath();ctx.arc(x+d,y-2,1.6,0,7);ctx.fill();}}
+function cat(x,y){
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(x-11,y-7);ctx.lineTo(x-12,y-20);ctx.lineTo(x-3,y-13);
+  ctx.moveTo(x+11,y-7);ctx.lineTo(x+12,y-20);ctx.lineTo(x+3,y-13);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();eyes(x,y);
+  ctx.lineWidth=1.2;ctx.beginPath();
+  for(const d of[-1,1]){ctx.moveTo(x+d*4,y+4);ctx.lineTo(x+d*18,y+2);ctx.moveTo(x+d*4,y+6);ctx.lineTo(x+d*18,y+9);}
+  ctx.stroke();
+}
+function dog(x,y){
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();
+  ctx.fillStyle=C.ink;
+  for(const d of[-1,1]){ctx.beginPath();ctx.ellipse(x+d*14,y+1,4.5,11,d*.25,0,7);ctx.fill();}
+  eyes(x,y);ctx.beginPath();ctx.ellipse(x,y+5,3.5,2.5,0,0,7);ctx.fill();
+}
+function chev(x,y){ctx.strokeStyle=C.muted;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-4,y-6);ctx.lineTo(x+3,y);ctx.lineTo(x-4,y+6);ctx.stroke();}
+
+/* 1. learning from examples */
+const EX=[['cat','dog',0],['dog','cat',0],['cat','cat',1],['dog','dog',1],['cat','cat',1],['dog','dog',1]];
+function card(x,y,kind,a){
+  ctx.globalAlpha=a;rr(x-28,y-36,56,74,8);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  (kind==='cat'?cat:dog)(x,y-8);ctx.globalAlpha=1;
+  tx(kind==='cat'?LBL0.cat:LBL0.dog,x,y+30,15,C.ink,{bold:1,align:'center',a});
+}
+function s1(t){
+  tx(LBL0.ex,52,66,14,C.muted,{align:'center'});tx(LBL0.guess,290,66,14,C.muted,{align:'center'});
+  for(let k=2;k>=0;k--){rr(24+k*4,84-k*4,56,74,8);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();}
+  let pulse=0,shown=-1,sa=0;
+  EX.forEach((e,k)=>{
+    const s=.6+k*1.75,p=seg(t,s,s+1.75);
+    if(p>0&&p<.56)card(lerp(52,152,ease(seg(p,.08,.5))),120,e[0],Math.min(seg(p,0,.08),1-seg(p,.42,.55)));
+    if(p>=.45&&p<.8)pulse=Math.max(pulse,Math.sin(seg(p,.45,.8)*Math.PI));
+    if(p>=.5){shown=k;sa=seg(p,.5,.65);}
+  });
+  chev(112,120);chev(223,120);
+  aiBox(140,85,70,pulse*3);
+  rr(236,81,108,78,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  if(shown>=0){const e=EX[shown];
+    tx((e[1]==='cat'?LBL0.cat:LBL0.dog)+'?',290,116,21,C.ink,{bold:1,align:'center',a:sa});
+    mark(e[2],264,139,6,sa);tx(e[2]?LBL0.right:LBL0.wrong,277,145,16,e[2]?C.good:C.bad,{bold:1,a:sa});
+  }else tx('…',290,124,22,C.muted,{align:'center'});
+  const q=seg(t,.6,11.1),acc=lerp(.5,.96,ease(q));
+  tx(LBL0.acc,16,200,14,C.muted);tx(Math.round(acc*100)+'%',344,200,16,C.ink,{bold:1,align:'right'});
+  rr(16,208,328,12,6);ctx.fillStyle=C.line;ctx.fill();rr(16,208,328*acc,12,6);ctx.fillStyle=C.accent;ctx.fill();
+  const n=q>=1?LBL0.mil:String(Math.round(Math.pow(10,lerp(0,6.3,q)))).replace(/\B(?=(\d{3})+$)/g,LBL0.sep);
+  tx(LBL0.seen+n,16,250,16,C.ink,{bold:1});
+}
+
+/* 2. everything is a number */
+const PX=['60000006','66000066','66666666','61666616','66666666','66699666','06666660','00666600'].map(r=>[...r].map(Number));
+function sA(t){
+  const s=18,xl=16,xr=200,y0=64,scan=seg(t,2,10)*64;
+  tx(LBL0.see,88,50,13,C.muted,{align:'center'});tx(LBL0.gets,272,50,13,C.muted,{align:'center'});
+  rr(xl-3,y0-3,8*s+5,8*s+5,6);ctx.fillStyle='#FFFFFF';ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  rr(xr-3,y0-3,8*s+5,8*s+5,6);ctx.fillStyle=C.bg;ctx.fill();ctx.stroke();
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const v=PX[r][c],k=r*8+c;
+    if(v){ctx.globalAlpha=v/9;ctx.fillStyle='#14282B';ctx.fillRect(xl+c*s,y0+r*s,s-1,s-1);ctx.globalAlpha=1;}
+    const a=seg(scan,k,k+3);
+    if(a>0)tx(String(v),xr+c*s+s/2-.5,y0+r*s+s/2,13,v?C.ink:C.muted,{bold:v>0,align:'center',base:'middle',a});
+  }
+  if(scan>0&&scan<64){const k=Math.floor(scan),r=k>>3,c=k&7;ctx.strokeStyle=C.warm;ctx.lineWidth=2.5;ctx.strokeRect(xl+c*s-1,y0+r*s-1,s+1,s+1);}
+  chev(180,y0+72);
+  tx(LBL0.scale,180,238,13,C.muted,{align:'center'});
+  if(t>10.6)tx(LBL0.sq64,180,268,17,C.accent,{bold:1,align:'center',a:seg(t,10.6,11.4)});
+}
+
+/* labels for steps 3 and 4 */
+const sg=n=>n>0?'+'+n:fm(n);
+function pic(x,y,isCat,a){
+  rr(x-28,y-30,56,58,8);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  if(a>0){ctx.globalAlpha=a;(isCat?cat:dog)(x,y+3);ctx.globalAlpha=1;}
+}
+const PTS=[2,1,-3],HAS=[[0,0,1],[1,1,0]];
+
+/* 3. a scorekeeper: clues, points, total */
+const CASES=[{s:.5,cat:1},{s:10.5,cat:0}];
+function sB(t){
+  const cur=t<10.5?CASES[0]:CASES[1],u=t-cur.s,live=u>=0,va=live?seg(u,5.4,6):0;
+  pic(44,48,cur.cat,live?seg(u,0,.5):0);
+  tx(LBL.q,88,44,18,C.ink,{bold:1,display:1});
+  tx(LBL.sub,88,70,14,C.muted,{max:256,a:live?1-seg(u,5.1,5.4):1});
+  if(va>0)tx(cur.cat?LBL.yes:LBL.no,88,70,16,cur.cat?C.good:C.bad,{bold:1,max:256,a:va});
+  let score=0;
+  LBL.clues.forEach((name,j)=>{
+    const y=[128,162,196][j],c=1.2+j*1.3,ck=live?seg(u,c,c+.3):0,has=HAS[cur.cat][j],on=has&&ck>0;
+    if(on){ctx.globalAlpha=.14*ck;rr(8,y-20,344,30,8);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;}
+    rr(16,y-16,22,22,6);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    if(ck>0){
+      if(has)mark(1,27,y-5,5,ck);
+      else{ctx.globalAlpha=ck;ctx.strokeStyle=C.muted;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(22,y-5);ctx.lineTo(32,y-5);ctx.stroke();ctx.globalAlpha=1;}
+    }
+    tx(name,48,y,15,C.ink,{max:190});
+    rr(252,y-18,92,26,13);ctx.fillStyle=on?C.warm:C.surface;ctx.fill();ctx.strokeStyle=C.warm;ctx.lineWidth=1.5;ctx.stroke();
+    tx(sg(PTS[j])+' '+(Math.abs(PTS[j])===1?LBL.pt:LBL.pts),298,y-4,13,on?C.surface:C.warm,{bold:1,align:'center',base:'middle'});
+    if(has&&live)score+=PTS[j]*ease(seg(u,c+.3,c+1.1));
+  });
+  const x0=40,x1=320,sy=246,sx=v=>lerp(x0,x1,(v+3)/6);
+  ctx.strokeStyle=C.line;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,sy);ctx.lineTo(x1,sy);ctx.stroke();
+  for(let v=-3;v<=3;v++){ctx.strokeStyle=v?C.line:C.muted;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(v),sy-(v?5:9));ctx.lineTo(sx(v),sy+(v?5:9));ctx.stroke();}
+  tx(LBL.neg,x0-8,sy+30,14,C.bad,{bold:1});tx(LBL.pos,x1+8,sy+30,14,C.good,{bold:1,align:'right'});
+  tx('0',180,sy+28,12,C.muted,{align:'center'});
+  const mx=sx(score);dot(mx,sy,8,score>.05?C.good:score<-.05?C.bad:C.muted);
+  tx(sg(Math.round(score)),mx,sy-14,15,C.ink,{bold:1,align:'center'});
+}
+
+/* 4. learning: mistakes correct the points */
+const RND=[[0,1],[1,0],[0,0],[1,1]],CH=[[1,-1,2],[1,0,1],[0,2,-3]];
+function s2(t){
+  const k=cl(Math.floor((t-.5)/4),0,3),u=t-(.5+k*4),r=RND[k],ok=r[0]===r[1],live=u>=0;
+  const aa=live?seg(u,.9,1.4):0,ab=live?seg(u,1.6,2.1):0;
+  pic(44,48,r[0],live?seg(u,0,.5):0);
+  tx(LBL.ans,88,34,14,C.muted);
+  tx(r[1]?LBL.acat:LBL.anot,88,58,18,C.ink,{bold:1,a:aa});
+  if(ab>0){mark(ok,95,76,5,ab);tx(ok?LBL.right:(r[0]?LBL.wcat:LBL.wdog),108,82,15,ok?C.good:C.bad,{bold:1,max:236,a:ab});}
+  tx(LBL.clue,16,110,13,C.muted);tx(LBL.points,344,110,13,C.muted,{align:'right'});
+  LBL.clues.forEach((name,j)=>{
+    const y=[138,172,206][j],c=CH[j],cs=.5+c[0]*4,p=ease(seg(t,cs+2.3,cs+3.5)),v=lerp(c[1],c[2],p),moving=p>0&&p<1;
+    if(HAS[r[0]][j]&&live){ctx.globalAlpha=.14*seg(u,0,.5);rr(8,y-20,344,30,8);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;}
+    tx(name,16,y,15,C.ink,{max:210});
+    const ang=-Math.PI/2+v/3*2.2;
+    ctx.beginPath();ctx.arc(260,y-5,11,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.strokeStyle=C.warm;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(260,y-5);ctx.lineTo(260+Math.cos(ang)*8,y-5+Math.sin(ang)*8);ctx.stroke();
+    rr(284,y-18,60,26,13);ctx.fillStyle=moving?C.warm:C.surface;ctx.fill();ctx.strokeStyle=C.warm;ctx.lineWidth=1.5;ctx.stroke();
+    tx(sg(Math.round(v)),314,y-4,15,moving?C.surface:C.warm,{bold:1,align:'center',base:'middle'});
+  });
+  if(t>16.8){
+    tx(LBL.done,180,250,15,C.good,{bold:1,align:'center',max:336,a:seg(t,16.8,17.4)});
+    tx(LBL.real,180,276,13,C.muted,{align:'center',max:336,a:seg(t,17.6,18.2)});
+  }else if(live&&!ok)tx(LBL.fix,180,256,15,C.bad,{bold:1,align:'center',max:336,a:Math.min(seg(u,2,2.4),1-seg(u,3.6,3.9))});
+}
+
+/* 5. reading */
+function s3(t){
+  tx(LBL0.src,16,62,14,C.muted);
+  ctx.save();ctx.beginPath();ctx.rect(0,90,258,90);ctx.clip();
+  LBL0.sent.forEach((s,k)=>{const p=seg(t,k*1.15,k*1.15+5);if(p>0&&p<1)tx(s,lerp(-230,262,p),[118,140,162][k%3],15,C.ink);});
+  ctx.restore();
+  aiBox(262,92,82);
+  tx(LBL0.exLbl,16,222,14,C.muted);
+  const pre=LBL0.pre;tx(pre,16,259,18,C.ink,{bold:1});
+  const x0=16+ctx.measureText(pre).width+8,bw=LBL0.boxW;
+  ctx.setLineDash([4,3]);rr(x0,239,bw,28,6);ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
+  const tr=t<1?LBL0.tries[0]:t<3.5?LBL0.tries[1]:t<6?LBL0.tries[2]:LBL0.tries[3];
+  const a=seg(t,tr[2],tr[2]+.3);
+  tx(tr[0],x0+bw/2,259,17,tr[1]<0?C.muted:C.ink,{bold:1,align:'center',max:bw-8,a:tr[1]<0?1:a});
+  if(tr[1]>=0)mark(tr[1],x0+bw+16,253,6,a);
+}
+
+/* 6. the map of words */
+function sC(t){
+  const ga=seg(t,5.6,7);
+  if(ga>0)LBL0.gr.forEach(g=>{
+    ctx.globalAlpha=ga;ctx.setLineDash([5,4]);ctx.strokeStyle=C.muted;ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(g[1],g[2],g[3],g[4],0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    tx(g[0],g[1],g[5],13,C.muted,{align:'center',a:ga});});
+  LBL0.wm.forEach((w,k)=>{const a=seg(t,.5+k*.5,.9+k*.5);if(a>0){dot(w[1],w[2],4,C.accent,a);tx(w[0],w[1]+8,w[2]+5,15,C.ink,{a});}});
+  const a=seg(t,8.5,9),m=ease(seg(t,9.8,11.4)),x=lerp(180,100,m),y=lerp(170,76,m);
+  if(a>0){dot(x,y,5,C.warm,a);tx(LBL0.newW,x+9,y+5,15,C.warm,{bold:1,a});
+    tx(LBL0.newLbl,180,192,12,C.muted,{align:'center',a:a*(1-seg(t,9.6,9.9))});}
+  if(t>11.8)tx(LBL0.same,180,24,15,C.accent,{bold:1,align:'center',max:336,a:seg(t,11.8,12.6)});
+}
+
+/* 7. context */
+function words(ws,x,fs){ctx.font=`700 ${fs}px ${BODY}`;const sp=ctx.measureText(' ').width,out=[];ws.forEach(w=>{const m=ctx.measureText(w).width;out.push([x,m]);x+=m+sp;});return out;}
+function arc(x1,x2,y,p){
+  if(p<=0)return;const h=22+Math.abs(x2-x1)*.08,n=28,m=Math.max(1,Math.round(n*p));
+  ctx.strokeStyle=C.accent;ctx.lineWidth=3;ctx.beginPath();
+  for(let k=0;k<=m;k++){const s=k/n,X=lerp(x1,x2,s),Y=y-4*h*s*(1-s);if(k)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);}
+  ctx.stroke();
+}
+function sD(t){
+  LBL0.at.forEach(S=>{
+    const u=t-S.s;if(u<0)return;
+    const a=seg(u,0,.6);let fs=19;ctx.font=`700 ${fs}px ${BODY}`;
+    const totW=ctx.measureText(S.w.join(' ')).width;if(totW>324)fs*=324/totW;
+    const P=words(S.w,16,fs),H=P[S.h],c0=H[0]+H[1]/2;
+    ctx.globalAlpha=seg(u,1,1.5)*.2;rr(H[0]-4,S.y-20,H[1]+8,28,6);ctx.fillStyle=C.warm;ctx.fill();ctx.globalAlpha=1;
+    S.w.forEach((w,k)=>tx(w,P[k][0],S.y,fs,C.ink,{bold:1,a}));
+    S.to.forEach((k,j)=>{
+      const p=ease(seg(u,2.4+j*.6,3.6+j*.6));arc(c0,P[k][0]+P[k][1]/2,S.y-22,p);
+      if(p>=1){ctx.strokeStyle=C.accent;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(P[k][0],S.y+7);ctx.lineTo(P[k][0]+P[k][1],S.y+7);ctx.stroke();}});
+    tx(S.tag,16,S.y+36,16,C.good,{bold:1,a:seg(u,4.6,5.2)});
+  });
+  if(t>12.4)tx(LBL0.ctx,180,278,14,C.muted,{bold:1,align:'center',max:336,a:seg(t,12.4,13.2)});
+}
+
+/* 8. one word at a time */
+function s4(t){
+  const PRE=LBL0.pre4,R=LBL0.r;
+  let fs=19;ctx.font=`700 ${fs}px ${BODY}`;
+  const fw=ctx.measureText(PRE+' '+R[0].pick+' '+R[1].pick).width;if(fw>328)fs*=328/fw;
+  const mw=s=>{ctx.font=`700 ${fs}px ${BODY}`;return ctx.measureText(s).width;};
+  let x=16+mw(PRE+' ');
+  tx(PRE,16,62,fs,C.ink,{bold:1});
+  tx(LBL0.qNext,16,104,14,C.muted,{max:328,a:1-seg(t,10.4,10.8)});
+  R.forEach(r=>{
+    const u=t-r.s,ww=mw(r.pick+' ');
+    if(u>=4.4)tx(r.pick,x,62,fs,C.accent,{bold:1});
+    if(u>=0&&u<4.8){
+      const fa=1-seg(u,4.4,4.8);
+      r.c.forEach((c,j)=>{
+        const y=134+j*32,g=ease(seg(u,j*.12,.9+j*.12)),top=j===0,bw=180*c[1]/70*g;
+        if(top){ctx.globalAlpha=seg(u,2.8,3.2)*fa*.18;rr(8,y-21,344,30,8);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;}
+        if(!(top&&u>=3.4))tx(c[0],16,y,16,C.ink,{bold:top,a:fa*seg(u,0,.3)});
+        ctx.globalAlpha=fa;rr(104,y-13,bw,14,7);ctx.fillStyle=top?C.accent:C.line;ctx.fill();ctx.globalAlpha=1;
+        tx(Math.round(c[1]*g)+'%',104+bw+8,y,14,C.muted,{a:fa*seg(u,0,.3)});
+      });
+      if(u>=3.4&&u<4.4){const f=ease(seg(u,3.4,4.4));tx(r.pick,lerp(16,x,f),lerp(134,62,f),lerp(16,fs,f),C.accent,{bold:1});}
+    }
+    if(u>=4.4)x+=ww;
+  });
+  if(t<10.6){ctx.globalAlpha=.55+.45*Math.sin(t*6);ctx.fillStyle=C.accent;ctx.fillRect(x+1,45,2.5,21);ctx.globalAlpha=1;}
+  if(t>10.8)tx(LBL0.soOn,180,170,18,C.accent,{bold:1,align:'center',max:332,a:seg(t,10.8,11.6)});
+}
+
+/* 10. why it is sometimes wrong */
+function sE(t){
+  tx(LBL0.qLbl,16,30,13,C.muted);
+  rr(16,38,328,38,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  tx(LBL0.qTxt,28,62,15,C.ink,{bold:1,max:304,a:seg(t,.3,.9)});
+  const u=t-1.5;
+  if(u>=0){
+    tx(LBL0.likely,16,106,13,C.muted,{a:seg(u,0,.3)});
+    LBL0.hc.forEach((c,j)=>{
+      const y=132+j*30,g=ease(seg(u,j*.12,.9+j*.12)),top=j===0,bw=180*c[1]/70*g;
+      if(top){ctx.globalAlpha=seg(u,3,3.4)*.18;rr(8,y-20,344,28,8);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;}
+      tx(c[0],16,y,16,C.ink,{bold:top,max:84,a:seg(u,0,.3)});
+      rr(104,y-13,bw,14,7);ctx.fillStyle=top?C.accent:C.line;ctx.fill();
+      tx(Math.round(c[1]*g)+'%',104+bw+8,y,14,C.muted,{a:seg(u,0,.3)});
+    });
+  }
+  const ans=LBL0.ans,a2=seg(t,7.5,8.1);
+  tx(ans,16,234,18,C.ink,{bold:1,a:seg(t,5.5,6.1)});
+  if(a2>0)mark(0,16+ctx.measureText(ans).width+16,228,6,a2);
+  tx(LBL0.wrongE,16,260,15,C.bad,{bold:1,max:328,a:a2});
+  tx(LBL0.pred,16,284,14,C.muted,{bold:1,max:328,a:seg(t,9.5,10.1)});
+}
+
+/* 15. what to keep in mind */
+function s5(t){
+  [[12,LBL0.goodH,C.good],[184,LBL0.mindH,C.warm]].forEach(c=>{
+    rr(c[0],26,164,230,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    tx(c[1],c[0]+16,60,19,c[2],{bold:1,display:1,max:132});});
+  LBL0.good.forEach((s,j)=>{const a=ease(seg(t,.5+j*.8,1.1+j*.8)),y=104+j*40;mark(1,32,y-5,6,a);tx(s,48,y,16,C.ink,{a,max:122});});
+  LBL0.mind.forEach((s,j)=>{const a=ease(seg(t,4.4+j*1.2,5+j*1.2)),y=104+j*40;warn(204,y-5,a);tx(s,220,y,16,C.ink,{a,max:122});});
+}
+
+/* labels for the writing, picture and video steps */
+/* shared by the writing, picture and video steps */
+function bubble(txt,a){
+  tx(LBL2.req,344,16,12,C.muted,{align:'right'});
+  rr(60,22,284,32,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  tx(txt,332,43,15,C.ink,{bold:1,align:'right',max:264,a});
+}
+const PAL={B:[191,227,221],O:[224,138,46],D:[58,42,26],W:[246,237,224],P:[240,160,170],G:[96,170,96],R:[214,64,52]};
+const grid=rows=>rows.map(r=>[...r].map(ch=>PAL[ch]));
+function noiseFor(n,seed){let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647,o=[];for(let k=0;k<n;k++)o.push([40+190*r()|0,40+190*r()|0,40+190*r()|0,r()]);return o;}
+/* n = 0 clean picture, n = 1 pure speckle */
+function drawPix(g,nz,x,y,cell,n,a=1){
+  const h=g.length,w=g[0].length;ctx.globalAlpha=a;
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){
+    const p=g[r][c],z=nz[r*w+c],m=cl(n*1.5-z[3]*.5);
+    ctx.fillStyle=`rgb(${p[0]+(z[0]-p[0])*m|0},${p[1]+(z[1]-p[1])*m|0},${p[2]+(z[2]-p[2])*m|0})`;
+    ctx.fillRect(x+c*cell,y+r*cell,cell+.5,cell+.5);
+  }
+  ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.strokeRect(x-.75,y-.75,w*cell+1.5,h*cell+1.5);ctx.globalAlpha=1;
+}
+/* eight visible cleaning passes between t0 and t1 */
+function passes(t,t0,t1){const p=seg(t,t0,t1)*8,k=Math.min(7,Math.floor(p));return p>=8?0:1-(k+ease(seg(p-k,0,.5)))/8;}
+const CATPIX=grid(['BBBBBBBBBBBB','BOOBBBBBBOOB','BOPOBBBBOPOB','BOOOOOOOOOOB','BOOOOOOOOOOB','BODOOOOOODOB','BOOOOOOOOOOB','BOOOWWWWOOOB','BOOWWDDWWOOB','BBOWWWWWWOBB','BBBOOOOOOBBB','BBBBBBBBBBBB']),CATNZ=noiseFor(144,7);
+
+/* 9. from one word to a whole text */
+function sT(t){
+  bubble(LBL2.txtReq,seg(t,.3,.9));
+  rr(16,66,328,146,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  const tot=LBL2.letter.reduce((s,l)=>s+l.length,0),q=(t-2)/.9,n=t<2?0:Math.min(tot,Math.floor(q)+1),fr=q-Math.floor(q),busy=t>=2&&q<tot;
+  ctx.font=`400 16px ${BODY}`;const sp=ctx.measureText(' ').width;let idx=0;
+  LBL2.letter.forEach((line,li)=>{let x=32;line.forEach(w=>{
+    ctx.font=`400 16px ${BODY}`;const m=ctx.measureText(w).width;
+    if(idx<n){const lastw=busy&&idx===n-1;tx(w,x,98+li*30,16,lastw?C.accent:C.ink,{bold:lastw,a:lastw?seg(fr,0,.35):1});}
+    x+=m+sp;idx++;});});
+  const act=busy?Math.floor(fr*3):-1;
+  LBL2.loop.forEach((s,k)=>{
+    const x=16+k*114;rr(x,228,100,28,14);ctx.fillStyle=k===act?C.accent:C.surface;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.stroke();
+    tx(s,x+50,243,13,k===act?C.surface:C.accent,{bold:1,align:'center',base:'middle',max:90});
+    if(k<2)chev(x+107,242);});
+  const e=2+tot*.9;tx(LBL2.fast,180,284,13,C.muted,{bold:1,align:'center',max:336,a:seg(t,e+.5,e+1.2)});
+}
+
+/* 11. pictures: learning to clean up */
+function sN(t){
+  tx(LBL2.n1,16,34,15,C.ink,{bold:1,max:328});
+  [0,.35,.7,1].forEach((n,k)=>{const a=seg(t,.5+k*1.2,1+k*1.2);if(a>0){drawPix(CATPIX,CATNZ,16+k*88,50,6,n,a);if(k){ctx.globalAlpha=a;chev(8+k*88,86);ctx.globalAlpha=1;}}});
+  tx(LBL2.photo,52,140,12,C.muted,{align:'center',a:seg(t,.5,1)});tx(LBL2.fog,316,140,12,C.muted,{align:'center',a:seg(t,4.1,4.6)});
+  tx(LBL2.legend,16,164,13,C.ink,{max:328,a:seg(t,1,1.6)});
+  const b=seg(t,6.5,7.2);if(b<=0)return;
+  tx(LBL2.n2,16,196,15,C.ink,{bold:1,max:328,a:b});
+  const second=t>=11.2,from=second?.35:.7,to=second?0:.35,u=t-(second?11.2:7.4);
+  drawPix(CATPIX,CATNZ,44,210,5,from,b);
+  ctx.globalAlpha=b;chev(130,240);chev(230,240);ctx.globalAlpha=1;
+  aiBox(156,216,48);
+  if(u>=1.2)drawPix(CATPIX,CATNZ,256,210,5,lerp(from,to,ease(seg(u,1.4,2.8))),seg(u,1.2,1.5));
+  else{ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.strokeRect(255.25,209.25,61.5,61.5);}
+  mark(1,334,240,6,seg(u,2.9,3.3));
+}
+
+/* 12. making a picture */
+function sI(t){
+  bubble(LBL2.imgReq,seg(t,.3,.9));
+  const n=passes(t,2.5,12.5);
+  drawPix(CATPIX,CATNZ,96,62,14,n);
+  rr(96,238,168,8,4);ctx.fillStyle=C.line;ctx.fill();rr(96,238,168*(1-n),8,4);ctx.fillStyle=C.accent;ctx.fill();
+  if(t<2.5)tx(LBL2.start,180,272,15,C.ink,{bold:1,align:'center',max:336});
+  else if(t<13.2)tx(LBL2.pass.replace('{n}',Math.min(30,Math.round((1-n)*30))),180,272,15,C.ink,{bold:1,align:'center',max:336});
+  else tx(LBL2.made,180,272,15,C.accent,{bold:1,align:'center',max:336,a:seg(t,13.2,13.8)});
+}
+
+/* 13. video */
+const VF=[[1,1],[3,4],[4,6],[5,4],[7,1]].map(b=>{const rows=[];for(let r=0;r<10;r++){let s='';for(let c=0;c<10;c++)s+=r>=8?'G':(c>=b[0]&&c<b[0]+2&&r>=b[1]&&r<b[1]+2?'R':'B');rows.push(s);}return grid(rows);});
+const VNZ=VF.map((g,k)=>noiseFor(100,31+k*7));
+function sV(t){
+  bubble(LBL2.vidReq,seg(t,.3,.9));
+  const n=passes(t,2.5,10),run=t>=11,cur=run?Math.floor((t-11)*5)%5:-1;
+  rr(8,70,344,84,6);ctx.fillStyle='#14282B';ctx.fill();
+  ctx.fillStyle='#EDF1EE';for(let x=14;x<346;x+=17){ctx.fillRect(x,74,8,4);ctx.fillRect(x,146,8,4);}
+  VF.forEach((g,k)=>{drawPix(g,VNZ[k],16+k*68,82,6,n);if(k===cur){ctx.strokeStyle=C.warm;ctx.lineWidth=3;ctx.strokeRect(14.5+k*68,80.5,63,63);}});
+  tx(t<2.5?LBL2.start:t<10?LBL2.together:LBL2.strip,180,174,13,C.muted,{align:'center',max:336});
+  const pf=run?cur:0;drawPix(VF[pf],VNZ[pf],130,186,10,n);
+  tx(LBL2.result,120,240,13,C.muted,{align:'right'});
+  const a=seg(t,11,11.6);tx(LBL2.fps1,242,232,14,C.ink,{bold:1,a});tx(LBL2.fps2,242,252,14,C.ink,{bold:1,a});
+}
+
+/* 14. asking well */
+function sP(t){
+  const a1=seg(t,.3,.9),a2=seg(t,5,5.6);
+  ctx.globalAlpha=a1;rr(12,16,336,104,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+  tx(LBL2.vague,28,42,14,C.bad,{bold:1,a:a1});
+  tx(LBL2.vagueReq,28,68,16,C.ink,{bold:1,max:304,a:seg(t,1,1.6)});
+  const r1=seg(t,2.6,3.2);warn(36,97,r1);tx(LBL2.vagueRes,52,102,14,C.muted,{bold:1,max:280,a:r1});
+  if(a2<=0)return;
+  ctx.globalAlpha=a2;rr(12,134,336,150,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+  tx(LBL2.precise,28,160,14,C.good,{bold:1,a:a2});
+  LBL2.preciseReq.forEach((s,k)=>tx(s,28,186+k*22,16,C.ink,{bold:1,max:304,a:seg(t,5.8+k*.8,6.4+k*.8)}));
+  LBL2.details.forEach((s,k)=>{
+    const a=seg(t,8+k*.8,8.5+k*.8),x=28+k*104;if(a<=0)return;
+    ctx.globalAlpha=a;rr(x,222,96,24,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(s,x+48,235,12,C.accent,{bold:1,align:'center',base:'middle',max:86,a});});
+  const r2=seg(t,11,11.6);mark(1,36,265,6,r2);tx(LBL2.preciseRes,52,270,14,C.good,{bold:1,max:280,a:r2});
+}
+
+/* labels for the program, problem, understanding and uses steps */
+/* programs */
+function sK(t){
+  bubble(LBL3.codeReq,seg(t,.3,.9));
+  tx(LBL3.codeLbl,16,72,12,C.muted);
+  rr(16,78,328,72,10);ctx.fillStyle='#14282B';ctx.fill();
+  let left=Math.floor(seg(t,2,6.6)*LBL3.code.join('').length),caret=false;
+  ctx.font='500 15px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#E8EFEC';
+  LBL3.code.forEach((ln,k)=>{
+    const s=ln.slice(0,cl(left,0,ln.length));ctx.fillText(s,30,106+k*26);
+    if(!caret&&s.length<ln.length){caret=true;if(t>=1.5&&t<7){ctx.globalAlpha=.5+.5*Math.sin(t*7);ctx.fillRect(31+ctx.measureText(s).width,93+k*26,2,16);ctx.globalAlpha=1;}}
+    left-=ln.length;});
+  tx(LBL3.runs,180,172,13,C.muted,{align:'center',a:seg(t,7.5,8.1)});
+  rr(16,182,328,44,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  tx(LBL3.out,30,211,18,C.ink,{bold:1,a:seg(t,8.6,9.2)});mark(1,322,204,6,seg(t,9.3,9.8));
+  tx(LBL3.isText,180,256,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,10.5,11.2)});
+  tx(LBL3.fixes,180,280,13,C.muted,{align:'center',max:336,a:seg(t,12,12.7)});
+}
+
+/* a problem, step by step */
+function sQ(t){
+  bubble(LBL3.probReq,seg(t,.3,.9));
+  rr(16,66,328,146,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  tx(LBL3.draft,30,88,12,C.muted);
+  LBL3.work.forEach((s,k)=>{
+    const a=seg(t,2.2+k*2.4,2.8+k*2.4),y=120+k*32;
+    ctx.globalAlpha=a;ctx.beginPath();ctx.arc(40,y-5,10,0,7);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;
+    tx(String(k+1),40,y-4,13,C.surface,{bold:1,align:'center',base:'middle',a});
+    tx(s,60,y,16,C.ink,{max:270,a});});
+  tx(LBL3.answer,30,194,18,C.good,{bold:1,max:260,a:seg(t,7.6,8.2)});mark(1,322,188,6,seg(t,8.3,8.8));
+  tx(LBL3.toolsLbl,16,234,12,C.muted,{a:seg(t,10.4,11)});
+  LBL3.tools.forEach((s,k)=>{
+    const a=seg(t,11+k*.7,11.5+k*.7),x=16+k*112;if(a<=0)return;
+    ctx.globalAlpha=a;rr(x,242,104,24,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(s,x+52,255,12,C.accent,{bold:1,align:'center',base:'middle',max:94,a});});
+  tx(LBL3.fewer,180,290,13,C.muted,{bold:1,align:'center',max:336,a:seg(t,14,14.7)});
+}
+
+/* does it understand? */
+function sU(t){
+  const hx=92,hy=128,SAT=[[92,66],[151,109],[128,180],[56,180],[33,109]];
+  SAT.forEach((p,k)=>{const a=seg(t,1+k*.6,1.5+k*.6);if(a<=0)return;
+    ctx.globalAlpha=a;ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.globalAlpha=1;});
+  SAT.forEach((p,k)=>{const a=seg(t,1+k*.6,1.5+k*.6);if(a<=0)return;
+    const s=LBL3.sat[k];ctx.font=`400 14px ${BODY}`;const w=ctx.measureText(s).width+14;
+    ctx.globalAlpha=a;rr(p[0]-w/2,p[1]-12,w,24,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(s,p[0],p[1]+1,14,C.ink,{align:'center',base:'middle',a});});
+  const ha=seg(t,.4,.9);ctx.font=`700 17px ${BODY}`;const hw=ctx.measureText(LBL3.hub).width+22;
+  ctx.globalAlpha=ha;rr(hx-hw/2,hy-15,hw,30,15);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;
+  tx(LBL3.hub,hx,hy+1,17,C.surface,{bold:1,align:'center',base:'middle',a:ha});
+  tx(LBL3.knows,92,30,13,C.muted,{align:'center',max:172,a:seg(t,4.5,5.1)});
+  ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(184,44);ctx.lineTo(184,210);ctx.stroke();
+  const ca=seg(t,6,6.6);
+  if(ca>0){
+    ctx.globalAlpha=ca;
+    ctx.strokeStyle=C.muted;ctx.lineWidth=2;
+    for(const d of[-12,0,12]){ctx.beginPath();for(let k=0;k<=10;k++){const y=104-k*2.6,x=272+d+Math.sin(k*.9+t*3+d)*3;if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();}
+    ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(296,134,11,-Math.PI/2,Math.PI/2);ctx.stroke();
+    rr(248,112,48,44,8);ctx.fillStyle=C.surface;ctx.fill();ctx.stroke();
+    ctx.fillStyle='#6B4226';ctx.fillRect(253,118,38,6);
+    ctx.beginPath();ctx.moveTo(236,163);ctx.lineTo(308,163);ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  tx(LBL3.never,272,30,13,C.muted,{align:'center',max:160,a:seg(t,7,7.6)});
+  tx(LBL3.q,180,250,16,C.ink,{bold:1,align:'center',max:336,a:seg(t,9,9.6)});
+  tx(LBL3.debate,180,276,14,C.warm,{bold:1,align:'center',max:336,a:seg(t,10.2,10.8)});
+}
+
+/* where it already helps */
+function sW(t){
+  LBL3.uses.forEach((u,k)=>{
+    const a=seg(t,.4+k*1.2,1+k*1.2),x=k%2?188:12,y=k<2?16:140;if(a<=0)return;
+    ctx.globalAlpha=a;rr(x,y,160,112,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    const ix=x+30,iy=y+30;ctx.strokeStyle=C.accent;ctx.lineWidth=k?2.5:5;ctx.beginPath();
+    if(k===0){ctx.moveTo(ix,iy-11);ctx.lineTo(ix,iy+11);ctx.moveTo(ix-11,iy);ctx.lineTo(ix+11,iy);}
+    else if(k===1){ctx.arc(ix-2,iy-2,9,0,7);ctx.moveTo(ix+5,iy+5);ctx.lineTo(ix+12,iy+12);}
+    else if(k===2){ctx.moveTo(ix-4,iy-9);ctx.lineTo(ix-13,iy);ctx.lineTo(ix-4,iy+9);ctx.moveTo(ix+4,iy-9);ctx.lineTo(ix+13,iy);ctx.lineTo(ix+4,iy+9);}
+    else{ctx.rect(ix-13,iy-9,26,18);ctx.moveTo(ix-13,iy-9);ctx.lineTo(ix,iy+2);ctx.lineTo(ix+13,iy-9);}
+    ctx.stroke();ctx.globalAlpha=1;
+    tx(u[0],x+16,y+68,17,C.ink,{bold:1,display:1,max:130,a});
+    tx(u[1],x+16,y+88,13,C.muted,{max:132,a});tx(u[2],x+16,y+104,13,C.muted,{max:132,a});
+  });
+  tx(LBL3.human,180,284,13,C.muted,{bold:1,align:'center',max:336,a:seg(t,6.5,7.2)});
+}
+
+/* labels for the achievements step */
+/* real achievements */
+function sH(t){
+  LBL4.rows.forEach((r,k)=>{
+    const a=seg(t,.5+k*1.6,1.1+k*1.6),y=12+k*68;if(a<=0)return;
+    ctx.globalAlpha=a;rr(12,y,336,62,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    mark(1,32,y+32,6,seg(t,.9+k*1.6,1.3+k*1.6));
+    tx(r[0].toUpperCase(),54,y+18,11,C.accent,{bold:1,a});
+    tx(r[1],54,y+37,15,C.ink,{bold:1,max:282,a});
+    tx(r[2],54,y+54,13,C.muted,{max:282,a});});
+}
+
+/* labels for the four extra learning steps */
+/* it finds the clues by itself: strokes, shapes, animal */
+function sL(t){
+  [12,128,244].forEach((x,k)=>{
+    rr(x,56,104,144,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    tx(LBL5.stage[k],x+52,44,14,C.accent,{bold:1,align:'center'});tx(LBL5.cells[k],x+52,220,12,C.muted,{align:'center',max:104});
+    if(k)chev(x-6,128);});
+  const st=a=>{ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.globalAlpha=a;ctx.beginPath();};
+  let a=seg(t,.5,1);st(a);ctx.moveTo(30,96);ctx.lineTo(54,96);ctx.stroke();
+  a=seg(t,1.1,1.6);st(a);ctx.moveTo(86,84);ctx.lineTo(86,108);ctx.stroke();
+  a=seg(t,1.7,2.2);st(a);ctx.moveTo(30,172);ctx.lineTo(54,148);ctx.stroke();
+  a=seg(t,2.3,2.8);st(a);ctx.arc(86,166,12,Math.PI,2*Math.PI);ctx.stroke();
+  a=seg(t,4,4.5);st(a);ctx.moveTo(148,108);ctx.lineTo(160,84);ctx.lineTo(172,108);ctx.closePath();ctx.stroke();
+  a=seg(t,4.8,5.3);st(a);ctx.arc(204,96,11,0,7);ctx.stroke();dot(204,96,3,C.ink,a);
+  a=seg(t,5.6,6.1);st(a);for(const d of[-12,0,12]){ctx.moveTo(198,160);ctx.lineTo(160,160+d);}ctx.stroke();
+  ctx.globalAlpha=1;
+  a=seg(t,7.5,8.3);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.translate(296,134);ctx.scale(2.2,2.2);cat(0,0);ctx.restore();}
+  tx(LBL5.nobody,180,254,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,10,10.7)});
+  tx(LBL5.finds,180,278,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,11.5,12.2)});
+}
+
+/* repetition: mistakes fall as examples pile up */
+function sR(t){
+  const x0=48,x1=336,yb=210,p=seg(t,1,10);
+  const e=q=>4+46*Math.exp(-4.5*q)+1.4*Math.sin(q*38)*Math.exp(-2.5*q),Y=v=>yb-170*v/55;
+  ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,34);ctx.lineTo(x0,yb);ctx.lineTo(x1+8,yb);ctx.stroke();
+  tx(LBL5.err,16,26,13,C.muted);tx(LBL5.seen,344,248,13,C.muted,{align:'right'});
+  tx('50'+LBL5.pc,42,Y(50)+4,12,C.muted,{align:'right'});tx('0'+LBL5.pc,42,yb+4,12,C.muted,{align:'right'});
+  LBL5.ticks.forEach((s,k)=>{const x=lerp(x0,x1,k/2);ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,yb);ctx.lineTo(x,yb+5);ctx.stroke();
+    tx(s,x,yb+20,12,C.muted,{align:k===0?'left':k===2?'right':'center'});});
+  if(p>0){ctx.strokeStyle=C.accent;ctx.lineWidth=3;ctx.beginPath();const n=Math.max(1,Math.round(120*p));
+    for(let k=0;k<=n;k++){const q=k/120,X=lerp(x0,x1,q),V=Y(e(q));if(k)ctx.lineTo(X,V);else ctx.moveTo(X,V);}ctx.stroke();}
+  const mx=lerp(x0,x1,p),my=Y(e(p));dot(mx,my,6,C.accent);
+  tx(LBL5.errNow.replace('{n}',Math.round(e(p))),Math.min(mx+10,232),my-12,14,C.ink,{bold:1});
+  tx(LBL5.startR,150,78,13,C.muted,{a:Math.min(seg(t,.4,1),1-seg(t,3.6,4.2))});
+  tx(LBL5.endR,180,278,14,C.good,{bold:1,align:'center',max:336,a:seg(t,10.5,11.2)});
+}
+
+/* tested on examples it has never seen */
+function sG(t){
+  rr(12,40,164,136,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  rr(184,40,164,136,12);ctx.fillStyle=C.bg;ctx.fill();ctx.stroke();
+  tx(LBL5.seenSet,94,30,12,C.muted,{align:'center',max:164});tx(LBL5.newOne,266,30,12,C.warm,{bold:1,align:'center'});
+  [[52,88,1],[118,84,1.15],[84,140,.9]].forEach((c,k)=>{const a=seg(t,.5+k*.7,1+k*.7);if(a<=0)return;
+    ctx.save();ctx.globalAlpha=a;ctx.translate(c[0],c[1]);ctx.scale(c[2],c[2]);cat(0,0);ctx.restore();});
+  const a=seg(t,4,4.6);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.translate(266,94);ctx.rotate(.3);ctx.scale(1.8,1.8);cat(0,0);ctx.restore();}
+  tx(LBL5.ansCat,258,162,14,C.ink,{bold:1,align:'center',max:120,a:seg(t,6,6.6)});mark(1,332,157,6,seg(t,6.6,7));
+  tx(LBL5.realTest,180,208,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,8,8.6)});
+  const b=seg(t,9.5,10.1),c2=seg(t,11,11.6);
+  mark(0,24,232,5,b);tx(LBL5.byHeart,40,237,13,C.ink,{max:308,a:b});
+  mark(1,24,260,5,c2);tx(LBL5.learned,40,265,13,C.ink,{max:308,a:c2});
+}
+
+/* trained once, then the dials are frozen */
+function sZ(t){
+  const p=seg(t,1,9),x=lerp(24,336,p),lock=seg(t,5.5,6),tt=Math.min(t,5.5),done=t>=5.5;
+  tx(LBL5.train,112,56,15,C.warm,{bold:1,align:'center'});tx(LBL5.trainSub,112,76,12,C.muted,{align:'center',max:170});
+  tx(LBL5.use,268,56,15,C.accent,{bold:1,align:'center'});tx(LBL5.useSub,268,76,12,C.muted,{align:'center',max:130});
+  ctx.lineWidth=6;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(24,118);ctx.lineTo(336,118);ctx.stroke();
+  ctx.strokeStyle=C.warm;ctx.beginPath();ctx.moveTo(24,118);ctx.lineTo(Math.min(x,200),118);ctx.stroke();
+  if(x>200){ctx.strokeStyle=C.accent;ctx.beginPath();ctx.moveTo(200,118);ctx.lineTo(x,118);ctx.stroke();}
+  dot(x,118,7,x>200?C.accent:C.warm);
+  if(lock>0){ctx.globalAlpha=lock;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(200,104,7,Math.PI,2*Math.PI);ctx.stroke();rr(190,104,20,16,3);ctx.fillStyle=C.ink;ctx.fill();ctx.globalAlpha=1;}
+  [80,112,144].forEach((kx,k)=>{
+    const ang=[.6,-2.2,1.5][k]+[1.9,-1.4,2.6][k]*tt;
+    ctx.beginPath();ctx.arc(kx,166,13,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=C.warm;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(kx,166);ctx.lineTo(kx+Math.cos(ang)*9,166+Math.sin(ang)*9);ctx.stroke();});
+  tx(done?LBL5.frozen:LBL5.moving,112,200,12,done?C.ink:C.muted,{bold:done,align:'center',max:170});
+  [0,1,2].forEach(k=>{
+    const a=seg(t,6.4+k*.9,6.8+k*.9),bx=236+k*36;if(a<=0)return;
+    ctx.globalAlpha=a;rr(bx-14,154,28,22,8);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx('?',bx,166,14,C.accent,{bold:1,align:'center',base:'middle',a});});
+  tx(LBL5.questions,272,200,12,C.muted,{align:'center',a:seg(t,6.4,6.8)});
+  tx(LBL5.noLearn,180,244,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,10.5,11.2)});
+  tx(LBL5.cutoff,180,270,14,C.warm,{bold:1,align:'center',max:336,a:seg(t,12,12.7)});
+}
+
+/* labels for the ears step */
+/* who told it about ears? nobody: a useful pattern gets strengthened */
+function sO(t){
+  tx(LBL6.given,16,24,12,C.muted);
+  [1,0,1].forEach((c,k)=>{const a=seg(t,.5+k*.8,1+k*.8),x=90+k*90;pic(x,62,c,a);tx(LBL6.tags[k],x,108,13,C.ink,{bold:1,align:'center',a});});
+  tx(LBL6.noWord,180,132,13,C.warm,{bold:1,align:'center',max:336,a:seg(t,3.5,4.1)});
+  const b=seg(t,5,5.6);if(b<=0)return;
+  ctx.globalAlpha=b;rr(16,150,84,84,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(34,198);ctx.lineTo(45,170);ctx.lineTo(56,198);ctx.moveTo(60,198);ctx.lineTo(71,170);ctx.lineTo(82,198);ctx.stroke();
+  ctx.beginPath();ctx.arc(58,222,27,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+  rr(116,182,200,14,7);ctx.fillStyle=C.line;ctx.fill();ctx.globalAlpha=1;
+  let g=0,flash=0;
+  for(let k=0;k<5;k++){const s=6.5+k*1.1;g+=ease(seg(t,s,s+.6))/5;flash=Math.max(flash,Math.min(seg(t,s,s+.2),1-seg(t,s+.6,s+.9)));}
+  tx(LBL6.weight,116,172,12,C.muted,{max:228,a:b});
+  rr(116,182,200*Math.max(.04,g),14,7);ctx.fillStyle=C.accent;ctx.fill();
+  mark(1,332,189,5,flash);
+  tx(LBL6.grows,116,220,13,C.ink,{max:228,a:seg(t,6.5,7.1)});
+  tx(LBL6.born,180,276,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,13,13.7)});
+}
+
+/* labels for the maths, computers and voice-to-picture steps */
+/* underneath: multiply and add */
+function sM1(t){
+  tx(LBL7.inCell,16,26,13,C.muted);
+  tx(LBL7.hNum,84,46,11,C.muted,{align:'right'});tx(LBL7.hDial,146,46,11,C.muted,{align:'center'});
+  LBL7.rows.forEach((r,k)=>{
+    const y=72+k*30,s=.8+k*1.5,a=seg(t,s,s+.4),b=seg(t,s+.5,s+.9),c=seg(t,s+1,s+1.4);
+    tx(r[0],84,y,17,C.ink,{bold:1,align:'right',a});
+    tx('×',104,y,15,C.muted,{align:'center',a:b});
+    ctx.globalAlpha=b;rr(120,y-17,52,24,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.warm;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(r[1],146,y-4,14,C.warm,{bold:1,align:'center',base:'middle',a:b});
+    tx('=',192,y,15,C.muted,{align:'center',a:c});
+    tx(r[2],256,y,17,C.accent,{bold:1,align:'right',a:c});});
+  const d=seg(t,6,6.5);
+  ctx.globalAlpha=d;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(204,144);ctx.lineTo(258,144);ctx.stroke();ctx.globalAlpha=1;
+  tx(LBL7.total,192,171,14,C.muted,{align:'right',a:d});tx(LBL7.sum,256,172,20,C.ink,{bold:1,align:'right',a:d});
+  ctx.beginPath();ctx.arc(316,116,22,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+  tx(LBL7.next,316,156,11,C.muted,{align:'center',max:84});
+  const m=seg(t,7,8.2);if(m>0&&m<1)dot(lerp(264,298,ease(m)),lerp(164,126,ease(m)),5,C.accent);
+  if(m>=1)tx(LBL7.sum,316,117,15,C.accent,{bold:1,align:'center',base:'middle',a:seg(t,8.2,8.6)});
+  tx(LBL7.oneCell,180,236,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,9.5,10.2)});
+  tx(LBL7.wholeAI,180,264,15,C.accent,{bold:1,align:'center',max:336,a:seg(t,11,11.7)});
+}
+
+/* going downhill: the error as a valley */
+const HILL=u=>(u-.68)*(u-.68)*2.2+.08+.05*Math.sin(u*9),SLOPE=u=>(HILL(u+.001)-HILL(u-.001))/.002;
+const HPATH=(()=>{let u=.08;const o=[u];for(let k=0;k<9;k++){u=cl(u-.085*SLOPE(u),0,1);o.push(u);}return o;})();
+function sM2(t){
+  const X=u=>30+300*u,Y=u=>210-140*HILL(u)/1.1;
+  ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(30,36);ctx.lineTo(30,216);ctx.lineTo(338,216);ctx.stroke();
+  tx(LBL7.err,16,26,13,C.muted);tx(LBL7.dial,344,236,13,C.muted,{align:'right'});
+  ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<=100;k++){const u=k/100;if(k)ctx.lineTo(X(u),Y(u));else ctx.moveTo(X(u),Y(u));}ctx.stroke();
+  const q=cl(t-2,0,9),k=Math.min(8,Math.floor(q)),u=lerp(HPATH[k],HPATH[k+1],ease(seg(q-k,.35,1))),moving=t>=2&&q<9;
+  if(moving){const u0=HPATH[k],sl=-140/1.1*SLOPE(u0)/300;
+    ctx.globalAlpha=1-seg(q-k,.3,.45);ctx.strokeStyle=C.warm;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(u0)-26,Y(u0)-9-26*sl);ctx.lineTo(X(u0)+26,Y(u0)-9+26*sl);ctx.stroke();ctx.globalAlpha=1;}
+  dot(X(u),Y(u)-9,8,C.accent);
+  tx(LBL7.look,344,56,13,C.muted,{align:'right',a:seg(t,.6,1.2)});
+  tx(LBL7.stepTxt,344,76,13,C.muted,{align:'right',a:seg(t,2.3,2.9)});
+  if(t>=2)tx(LBL7.stepN.replace('{n}',Math.min(9,k+1)),344,102,14,C.ink,{bold:1,align:'right'});
+  tx(LBL7.bottom,180,264,14,C.good,{bold:1,align:'center',max:336,a:seg(t,11.3,12)});
+  tx(LBL7.real,180,287,12,C.muted,{align:'center',max:336,a:seg(t,13,13.7)});
+}
+
+/* why so many computers */
+function sD1(t){
+  const a=seg(t,.5,1.1),b=seg(t,1.6,2.2);
+  [[12,LBL7.manyDials,a],[190,LBL7.manyEx,b]].forEach(v=>{
+    ctx.globalAlpha=v[2];rr(v[0],18,158,34,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(v[1],v[0]+79,40,13,C.ink,{bold:1,align:'center',max:146,a:v[2]});});
+  tx('×',180,41,16,C.muted,{align:'center',a:b});
+  tx(LBL7.astro,180,82,15,C.warm,{bold:1,align:'center',max:336,a:seg(t,3,3.6)});
+  const r1=seg(t,5,5.6),r2=seg(t,7,7.6);
+  tx(LBL7.one,16,122,13,C.ink,{a:r1});tx(LBL7.oneT,344,122,13,C.warm,{bold:1,align:'right',a:r1});
+  rr(16,130,328*ease(seg(t,5.2,6.6)),12,6);ctx.fillStyle=C.warm;ctx.fill();
+  tx(LBL7.many,16,166,13,C.ink,{a:r2});tx(LBL7.manyT,344,166,13,C.accent,{bold:1,align:'right',a:r2});
+  rr(16,174,36*ease(seg(t,7.2,7.8)),12,6);ctx.fillStyle=C.accent;ctx.fill();
+  const g=seg(t,9,9.8);
+  if(g>0)for(let r=0;r<3;r++)for(let c=0;c<15;c++){ctx.globalAlpha=g*(.25+.75*(.5+.5*Math.sin(t*4+c*.6+r*1.3)));ctx.fillStyle=C.accent;ctx.fillRect(17+c*22,206+r*20,16,14);}
+  ctx.globalAlpha=1;
+  tx(LBL7.centre,180,286,12,C.muted,{align:'center',max:336,a:seg(t,10,10.7)});
+}
+
+/* running it: the question travels to a data centre */
+function sD2(t){
+  rr(34,60,44,84,8);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+  tx(LBL7.phone,56,164,12,C.muted,{align:'center',max:108});
+  rr(248,50,96,104,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+  tx(LBL7.dc,296,172,12,C.muted,{align:'center',max:108});
+  const busy=t>=4&&t<10.5;
+  for(let r=0;r<5;r++)for(let c=0;c<4;c++){ctx.globalAlpha=busy?.3+.7*(.5+.5*Math.sin(t*6+c*1.1+r*.9)):.3;ctx.fillStyle=C.accent;ctx.fillRect(259+c*20,61+r*18,14,12);}
+  ctx.globalAlpha=1;
+  ctx.setLineDash([4,5]);ctx.strokeStyle=C.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(84,102);ctx.lineTo(242,102);ctx.stroke();ctx.setLineDash([]);
+  tx(LBL0.net,163,90,12,C.muted,{align:'center'});
+  tx('?',56,98,20,C.warm,{bold:1,align:'center',a:seg(t,.5,1)*(1-seg(t,5.2,5.6))});
+  const go=seg(t,2,4);if(go>0&&go<1){dot(lerp(84,242,ease(go)),102,6,C.warm);tx(LBL7.q,163,126,12,C.warm,{bold:1,align:'center'});}
+  let got=0;
+  for(let k=0;k<4;k++){const s=5+k*1.2,p=seg(t,s,s+1.4);if(p>0&&p<1)dot(lerp(242,84,p),102,5,C.accent);if(p>=1)got++;}
+  if(t>=5&&t<10.6)tx(LBL7.ans,163,126,12,C.accent,{bold:1,align:'center',max:150});
+  for(let k=0;k<got;k++){rr(41,74+k*14,[30,24,28,18][k],6,3);ctx.fillStyle=C.accent;ctx.fill();}
+  tx(LBL7.eachWord,180,222,13,C.ink,{bold:1,align:'center',max:336,a:seg(t,11,11.7)});
+  tx(LBL7.tooBig,180,250,13,C.accent,{bold:1,align:'center',max:336,a:seg(t,12.3,13)});
+}
+
+/* voice -> text -> numbers -> picture */
+function sV1(t){
+  const act=cl(Math.floor((t-1)/2.5),-1,3);
+  [12,98,184,270].forEach((x,k)=>{
+    rr(x,60,78,90,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=k===act?C.accent:C.line;ctx.lineWidth=k===act?2.5:1.5;ctx.stroke();
+    tx(LBL7.pipe[k],x+39,48,13,k<=act?C.accent:C.muted,{bold:1,align:'center'});
+    tx(LBL7.pipeSub[k],x+39,168,11,C.muted,{align:'center',max:80});});
+  const a0=seg(t,1,1.5);
+  for(let k=0;k<9;k++){const h=6+22*Math.abs(Math.sin(t*5+k*1.3))*(act===0?1:.35);ctx.globalAlpha=a0;ctx.fillStyle=C.warm;ctx.fillRect(22+k*7,105-h/2,4,h);}
+  ctx.globalAlpha=1;
+  const a1=seg(t,3.5,4),a2=seg(t,6,6.5),a3=seg(t,8.5,9);
+  LBL7.said.forEach((s,k)=>tx(s,137,100+k*18,13,C.ink,{bold:1,align:'center',max:70,a:a1}));
+  LBL7.nums.forEach((s,k)=>tx(s,223,86+k*17,13,C.ink,{align:'center',a:a2}));
+  if(a3>0)drawPix(CATPIX,CATNZ,279,75,5,passes(t,9,14),a3);
+  tx(LBL7.l1,180,208,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,4,4.6)});
+  tx(LBL7.l2,180,234,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,6.5,7.1)});
+  tx(LBL7.l3,180,262,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,9.5,10.2)});
+}
+
+/* same fog, two descriptions, two pictures */
+const CATGREY=CATPIX.map(r=>r.map(p=>p===PAL.O?[150,156,162]:p));
+function sV2(t){
+  tx(LBL7.sameFog,180,20,13,C.muted,{align:'center'});
+  drawPix(CATPIX,CATNZ,150,28,5,1,seg(t,.4,1));
+  const n=passes(t,4,12);
+  [[90,CATPIX,LBL7.pA],[270,CATGREY,LBL7.pB]].forEach((v,k)=>{
+    const a=seg(t,2+k*.6,2.6+k*.6);if(a<=0)return;
+    ctx.globalAlpha=a;ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(180,92);ctx.lineTo(v[0],108);ctx.stroke();
+    rr(v[0]-74,108,148,26,13);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(v[2],v[0],122,13,C.accent,{bold:1,align:'center',base:'middle',max:136,a});
+    drawPix(v[1],CATNZ,v[0]-54,146,9,n,a);});
+  tx(LBL7.diff,180,282,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,12.8,13.5)});
+}
+
+/* labels for the three worked examples of the maths chapter */
+/* analogy: weighted marks on a school report */
+function sX1(t){
+  tx(LBL8.report,16,26,13,C.muted);
+  tx(LBL8.hMark,150,46,11,C.muted,{align:'right'});tx(LBL8.hCoef,206,46,11,C.muted,{align:'center'});
+  LBL8.subj.forEach((r,k)=>{
+    const y=72+k*30,s=.8+k*1.5,a=seg(t,s,s+.4),b=seg(t,s+.5,s+.9),c=seg(t,s+1,s+1.4);
+    tx(r[0],16,y,14,C.ink,{max:100,a});tx(r[1],150,y,17,C.ink,{bold:1,align:'right',a});
+    tx('×',168,y,15,C.muted,{align:'center',a:b});
+    ctx.globalAlpha=b;rr(184,y-17,44,24,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.warm;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(r[2],206,y-4,14,C.warm,{bold:1,align:'center',base:'middle',a:b});
+    tx('=',246,y,15,C.muted,{align:'center',a:c});tx(r[3],304,y,17,C.accent,{bold:1,align:'right',a:c});});
+  const d=seg(t,6,6.5);
+  ctx.globalAlpha=d;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(262,144);ctx.lineTo(306,144);ctx.stroke();ctx.globalAlpha=1;
+  tx(LBL8.total,246,171,14,C.muted,{align:'right',a:d});tx(LBL8.sum,304,172,20,C.ink,{bold:1,align:'right',a:d});
+  tx(LBL8.c1,180,212,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,8,8.7)});
+  tx(LBL8.c2,180,240,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,9.5,10.2)});
+  tx(LBL8.c3,180,268,14,C.good,{bold:1,align:'center',max:336,a:seg(t,11,11.7)});
+}
+
+/* worked example: learning the fare per km with one dial */
+const TAXI=[1,1.5,1.8,1.9,2];
+function sX2(t){
+  tx(LBL8.known,16,24,12,C.muted);LBL8.ex.forEach((s,k)=>tx(s,16,46+k*20,14,C.ink,{a:seg(t,.3+k*.3,.7+k*.3)}));
+  tx(LBL8.formula,170,24,12,C.muted);
+  rr(170,32,174,58,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  let k=0,p=0;for(let j=0;j<4;j++){const s=3.5+j*2;if(t>=s){k=j;p=seg(t,s,s+1);}}
+  const started=t>=3.5,v=started?lerp(TAXI[k],TAXI[k+1],ease(p)):TAXI[0],idx=started?(p>.5?k+1:k):0,moving=started&&p>0&&p<1,pred=v*10;
+  tx(LBL8.price,182,67,16,C.ink,{bold:1});
+  rr(244,48,50,26,13);ctx.fillStyle=moving?C.warm:C.surface;ctx.fill();ctx.strokeStyle=C.warm;ctx.lineWidth=1.5;ctx.stroke();
+  tx(LBL8.vals[idx],269,62,15,moving?C.surface:C.warm,{bold:1,align:'center',base:'middle'});
+  tx(LBL8.perKm,300,67,16,C.ink,{bold:1});
+  const a=seg(t,1.2,1.8),b=seg(t,2,2.6),e=Math.round(pred)-20;
+  tx(LBL8.trial,16,118,13,C.ink,{bold:1,a});
+  tx(LBL8.truth,16,142,13,C.muted,{a});ctx.globalAlpha=a;rr(112,131,200,12,6);ctx.fillStyle=C.muted;ctx.fill();ctx.globalAlpha=1;
+  tx('20'+LBL8.eur,320,142,13,C.ink,{bold:1,a});
+  tx(LBL8.guess,16,170,13,C.muted,{a:b});ctx.globalAlpha=b;rr(112,159,pred*10,12,6);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;
+  tx(Math.round(pred)+LBL8.eur,120+pred*10,170,13,C.accent,{bold:1,a:b});
+  const et=LBL8.errL.replace('{e}',fm(e));tx(et,16,198,14,e?C.bad:C.good,{bold:1,a:b});
+  if(!e)mark(1,30+ctx.measureText(et).width,193,5,b);
+  if(moving)tx(LBL8.low,344,198,12,C.warm,{bold:1,align:'right'});
+  tx(LBL8.found,180,232,15,C.good,{bold:1,align:'center',max:336,a:seg(t,11.5,12.2)});
+  tx(LBL8.newTrip,180,258,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,13,13.7)});
+  tx(LBL8.nobody,180,284,12,C.muted,{align:'center',max:336,a:seg(t,14.5,15.2)});
+}
+
+/* analogy: adjusting the shower, with smaller and smaller corrections */
+const SHW=[20,46,33,41,37,38];
+function sX3(t){
+  const cold='#3A7CA5',hot='#C2452D',tone=v=>Math.abs(v-38)<.6?C.good:v<38?cold:hot,X=v=>150+190*(v-15)/35;
+  let k=0,p=0;for(let j=0;j<5;j++){const s=2+j*2;if(t>=s){k=j;p=seg(t,s,s+1.2);}}
+  const st=t>=2,T=st?lerp(SHW[k],SHW[k+1],ease(p)):SHW[0],state=st?(p>=.8?k+1:k):0,col=tone(T);
+  tx(LBL8.shower,16,26,13,C.muted);
+  ctx.beginPath();ctx.arc(70,104,32,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.stroke();
+  const ang=-Math.PI/2+(T-32.5)/17.5*1.9;
+  ctx.strokeStyle=col;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(70,104);ctx.lineTo(70+Math.cos(ang)*24,104+Math.sin(ang)*24);ctx.stroke();
+  tx(LBL8.cold,34,158,12,cold,{bold:1,align:'center'});tx(LBL8.hot,106,158,12,hot,{bold:1,align:'center'});
+  ctx.strokeStyle=C.line;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(150,96);ctx.lineTo(340,96);ctx.stroke();
+  [20,30,40,50].forEach(v=>{ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(v),90);ctx.lineTo(X(v),102);ctx.stroke();tx(v+'°',X(v),118,11,C.muted,{align:'center'});});
+  ctx.strokeStyle=C.good;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(38),78);ctx.lineTo(X(38),106);ctx.stroke();
+  tx(LBL8.ideal,X(38),70,12,C.good,{bold:1,align:'center'});
+  dot(X(T),96,7,col);
+  tx(Math.round(T)+LBL8.deg,245,148,18,col,{bold:1,align:'center'});
+  tx(LBL8.msgs[state],180,186,14,tone(SHW[state]),{bold:1,align:'center',max:336});
+  tx(LBL8.corr,16,240,12,C.muted);
+  for(let j=0;j<5;j++){
+    const s=2+j*2,a=seg(t,s+.2,s+1.2);if(a<=0)continue;
+    const d=SHW[j+1]-SHW[j],h=Math.abs(d)*1.3*ease(a),x=118+j*46;
+    rr(x,252-h,22,h,3);ctx.fillStyle=d>0?hot:cold;ctx.fill();
+    tx((d>0?'+':'−')+Math.abs(d)+'°',x+11,247-h,11,C.muted,{align:'center',a});}
+  ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(110,253);ctx.lineTo(340,253);ctx.stroke();
+  tx(LBL8.smaller,180,284,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,13,13.7)});
+}
+
+/* labels for the shared-work step */
+/* sharing the work: examples dealt out to chips, proposed corrections averaged, every copy updated */
+function sDP(t){
+  const ph=t<3.6?0:t<5.8?1:t<8.6?2:3,turn=ease(seg(t,9,10.4)),lit=turn>0&&turn<1;
+  for(let k=2;k>=0;k--){rr(160+k*3,20-k*3,40,28,4);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();}
+  tx(LBL9.ex,214,38,12,C.muted);
+  [12,98,184,270].forEach((x,k)=>{
+    rr(x,70,78,80,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=lit?C.accent:C.line;ctx.lineWidth=lit?2.5:1.5;ctx.stroke();
+    const ang=-2.2+.9*turn;
+    ctx.beginPath();ctx.arc(x+22,96,12,0,7);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.strokeStyle=C.warm;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+22,96);ctx.lineTo(x+22+Math.cos(ang)*8,96+Math.sin(ang)*8);ctx.stroke();
+    tx(LBL9.chip+' '+(k+1),x+39,143,11,C.muted,{align:'center'});
+    const s=.8+k*.4,p=seg(t,s,s+1);
+    if(p>0){
+      const e=ease(p),sx=lerp(172,x+48,e),sy=lerp(22,112,e);
+      rr(sx,sy,14,18,2);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.2;ctx.stroke();
+      ctx.strokeStyle=C.muted;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx+3,sy+6);ctx.lineTo(sx+11,sy+6);ctx.moveTo(sx+3,sy+10);ctx.lineTo(sx+11,sy+10);ctx.moveTo(sx+3,sy+14);ctx.lineTo(sx+8,sy+14);ctx.stroke();
+    }
+    tx(LBL9.tags[k],x+55,101,13,C.warm,{bold:1,align:'center',a:seg(t,3.8+k*.3,4.3+k*.3)});
+    const l=seg(t,6,7);
+    if(l>0){ctx.strokeStyle=C.warm;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+39,150);ctx.lineTo(lerp(x+39,180,l),lerp(150,186,l));ctx.stroke();}
+  });
+  const m=seg(t,7,7.6);
+  if(m>0){ctx.globalAlpha=m;rr(112,186,136,32,12);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.warm;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;}
+  tx(LBL9.mean,180,203,14,C.warm,{bold:1,align:'center',base:'middle',max:124,a:m});
+  tx(LBL9.ph[ph],180,252,14,C.accent,{bold:1,align:'center',max:336});
+  tx(LBL9.again,180,280,12,C.muted,{align:'center',max:336,a:seg(t,12,12.7)});
+}
+
+/* labels for the additional chapters 3-6 steps */
+
+/* ch3: learning manners from people (RLHF) */
+function sFB(t){
+  bubble(LBL10.fbReq,seg(t,.3,.9));
+  const pick=seg(t,5.8,6.4),dimA=1-.45*pick;
+  ctx.globalAlpha=seg(t,1.2,1.8)*dimA;rr(12,70,162,96,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+  tx(LBL10.fbA,24,94,13,C.muted,{bold:1,a:seg(t,1.2,1.8)*dimA});
+  tx(LBL10.fbATxt,24,124,15,C.ink,{max:138,a:seg(t,1.8,2.4)*dimA});
+  mark(0,154,90,6,pick);
+
+  const bOn=seg(t,2.6,3.2);
+  ctx.globalAlpha=bOn;rr(186,70,162,96,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=pick>.1?C.good:C.line;ctx.lineWidth=pick>.1?2.5:1.5;ctx.stroke();ctx.globalAlpha=1;
+  tx(LBL10.fbB,198,94,13,pick>.1?C.good:C.muted,{bold:1,a:bOn});
+  tx(LBL10.fbBTxt,198,120,14,C.ink,{max:138,a:seg(t,3.2,3.8)});
+  mark(1,328,90,6,pick);
+  if(pick>0){
+    ctx.globalAlpha=pick;rr(200,136,134,22,11);ctx.fillStyle=C.good;ctx.fill();ctx.globalAlpha=1;
+    tx(LBL10.fbPick,267,147,12,C.surface,{bold:1,align:'center',base:'middle',max:124,a:pick});
+  }
+
+  const adj=ease(seg(t,7.6,10.2));
+  [136,180,224].forEach((kx,k)=>{
+    const ang=[-1.2,0.5,2.1][k]+[.8,-0.9,.7][k]*adj;
+    ctx.beginPath();ctx.arc(kx,210,14,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;ctx.stroke();
+    ctx.strokeStyle=C.warm;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(kx,210);ctx.lineTo(kx+Math.cos(ang)*9,210+Math.sin(ang)*9);ctx.stroke();
+  });
+  tx(LBL10.fbFoot,180,264,13,C.accent,{bold:1,align:'center',max:336,a:seg(t,10.5,11.2)});
+}
+
+/* ch3: tokens (puzzle tiles instead of letters) */
+function sTK(t){
+  tx(LBL10.tkTop,180,26,13,C.muted,{align:'center',a:seg(t,.3,.8)});
+  ctx.globalAlpha=seg(t,.6,1.1);rr(16,38,328,44,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+  const letters=[...LBL10.tkWord];
+  const lstep=letters.length>1?300/(letters.length-1):0;
+  letters.forEach((ch,k)=>tx(ch,30+k*lstep,66,letters.length>10?18:20,C.ink,{bold:1,align:'center',a:seg(t,.8+k*.12,1.1+k*.12)}));
+
+  tx(LBL10.tkMid,180,108,13,C.accent,{bold:1,align:'center',a:seg(t,3.4,4)});
+  const tiles=LBL10.tkTiles,tw=[118,86,76],tx0=[28,158,256];
+  tiles.forEach((s,k)=>{
+    const a=seg(t,4.2+k*.8,4.8+k*.8);if(a<=0)return;
+    ctx.globalAlpha=a;rr(tx0[k],118,tw[k],34,10);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;
+    tx(s,tx0[k]+tw[k]/2,136,16,C.ink,{bold:1,align:'center',base:'middle',a});
+    const na=seg(t,7.6+k*.6,8.2+k*.6);
+    if(na>0){
+      ctx.globalAlpha=na;ctx.strokeStyle=C.muted;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx0[k]+tw[k]/2,156);ctx.lineTo(tx0[k]+tw[k]/2,172);ctx.stroke();
+      rr(tx0[k]+tw[k]/2-26,174,52,26,13);ctx.fillStyle=C.warm;ctx.fill();ctx.globalAlpha=1;
+      tx(LBL10.tkNums[k],tx0[k]+tw[k]/2,188,13,C.surface,{bold:1,align:'center',base:'middle',a:na});
+    }
+  });
+  tx(LBL10.tkQ,180,238,16,C.ink,{bold:1,align:'center',max:336,a:seg(t,10.2,10.9)});
+  tx(LBL10.tkFoot,180,268,13,C.warm,{bold:1,align:'center',max:336,a:seg(t,11.6,12.3)});
+}
+
+/* ch3: working memory (a desk of limited size) */
+function sCW(t){
+  tx(LBL10.cwTop,180,26,14,C.ink,{bold:1,align:'center'});
+  rr(76,56,268,134,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.stroke();
+  tx(LBL10.cwDesk,210,178,12,C.muted,{align:'center'});
+  tx(LBL10.cwGone,38,124,11,C.warm,{bold:1,align:'center',max:64,a:seg(t,8.8,9.4)});
+
+  const shift=ease(seg(t,8.2,9.4))+ease(seg(t,10.6,11.8));
+  for(let k=0;k<6;k++){
+    const arr=1+k*1.7,a=seg(t,arr,arr+.6);if(a<=0)continue;
+    const slot=k-shift,targetX=92+slot*62,x=lerp(350,targetX,ease(seg(t,arr,arr+.8)));
+    const fade=x<76?cl((x-12)/64,0,1):1;
+    if(fade<=0.02)continue;
+    ctx.globalAlpha=a*fade;
+    rr(x,76,52,74,8);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=x<76?C.warm:C.accent;ctx.lineWidth=1.8;ctx.stroke();
+    tx(String(k+1),x+26,104,16,x<76?C.warm:C.accent,{bold:1,align:'center',base:'middle'});
+    ctx.strokeStyle=C.line;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x+10,120);ctx.lineTo(x+42,120);ctx.moveTo(x+10,130);ctx.lineTo(x+36,130);ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  tx(LBL10.cwF1,180,236,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,12.2,12.9)});
+  tx(LBL10.cwF2,180,266,13,C.accent,{bold:1,align:'center',max:336,a:seg(t,13.4,14.1)});
+}
+
+/* ch4: multimodal AI (seeing, hearing and speaking together) */
+function sMM(t){
+  const ys=[34,96,158];
+  LBL10.mmIn.forEach((lbl,k)=>{
+    const y=ys[k],a=seg(t,.4+k*.7,1+k*.7);if(a<=0)return;
+    ctx.globalAlpha=a;rr(14,y,92,46,10);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    if(k===0){
+      const cx=36,cy=y+23;
+      ctx.fillStyle=C.accent;for(let p=0;p<5;p++){const an=p*Math.PI*2/5;ctx.beginPath();ctx.arc(cx+Math.cos(an)*6,cy+Math.sin(an)*6,4,0,7);ctx.fill();}
+      dot(cx,cy,3.2,C.warm);
+    }else if(k===1){
+      ctx.fillStyle=C.warm;
+      [6,14,20,11,8].forEach((h,j)=>ctx.fillRect(22+j*6,y+23-h/2,3.5,h));
+    }else{
+      ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();
+      ctx.moveTo(24,y+17);ctx.lineTo(50,y+17);ctx.moveTo(24,y+26);ctx.lineTo(44,y+26);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    tx(lbl,60,y+28,13,C.ink,{bold:1,max:42,a});
+    const la=seg(t,2.6+k*.3,3.2+k*.3);
+    if(la>0){ctx.globalAlpha=la;ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(108,y+23);ctx.lineTo(134,119);ctx.stroke();ctx.globalAlpha=1;}
+  });
+  aiBox(138,86,66,seg(t,3.4,4.2)*Math.sin(seg(t,3.4,5.4)*Math.PI)*3);
+  const out=seg(t,5.4,6.2);
+  if(out>0){
+    ctx.globalAlpha=out;chev(213,119);
+    rr(222,64,126,110,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(240,88);ctx.lineTo(246,88);ctx.lineTo(252,82);ctx.lineTo(252,98);ctx.lineTo(246,92);ctx.lineTo(240,92);ctx.closePath();ctx.stroke();
+    ctx.beginPath();ctx.arc(255,90,6,-0.8,0.8);ctx.stroke();ctx.beginPath();ctx.arc(255,90,10,-0.8,0.8);ctx.stroke();
+    ctx.globalAlpha=1;
+    tx(LBL10.mmOut,268,94,12,C.accent,{bold:1,max:72,a:out});
+    tx(LBL10.mmL1,285,126,13,C.ink,{bold:1,align:'center',max:114,a:seg(t,6.4,7)});
+    tx(LBL10.mmL2,285,150,13,C.muted,{align:'center',max:114,a:seg(t,7.6,8.2)});
+  }
+  tx(LBL10.mmF1,180,248,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,9.6,10.3)});
+  tx(LBL10.mmF2,180,276,13,C.muted,{align:'center',max:336,a:seg(t,11,11.7)});
+}
+
+/* ch5: bias (lopsided examples lead to lopsided answers) */
+function miniPerson(x,y,col,a){
+  ctx.globalAlpha=a;ctx.fillStyle=col;
+  ctx.beginPath();ctx.arc(x,y-8,6,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x,y+9,10,Math.PI,2*Math.PI);ctx.fill();
+  ctx.globalAlpha=1;
+}
+function sBI(t){
+  tx(LBL10.biLeft,74,30,13,C.muted,{align:'center'});
+  rr(12,42,124,136,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+  for(let k=0;k<6;k++){
+    const col=k<5?C.accent:C.warm,px=38+(k%3)*36,py=82+Math.floor(k/3)*46;
+    miniPerson(px,py,col,seg(t,.4+k*.4,.9+k*.4));
+  }
+  tx(LBL10.biLSub,74,166,11,C.muted,{align:'center',max:114,a:seg(t,2.8,3.4)});
+
+  const ca=seg(t,3.8,4.4);
+  if(ca>0){ctx.globalAlpha=ca;chev(143,110);chev(213,110);ctx.globalAlpha=1;}
+  aiBox(152,82,54);
+
+  const rOn=seg(t,5,5.6);
+  tx(LBL10.biRight,285,30,13,C.muted,{align:'center',a:rOn});
+  ctx.globalAlpha=rOn;rr(222,42,126,136,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+  if(rOn>0){
+    dot(242,88,6,C.accent,seg(t,6,6.6));mark(1,260,88,5,seg(t,6.4,7));
+    tx(LBL10.biR1,274,93,12,C.ink,{bold:1,max:66,a:seg(t,6.4,7)});
+    dot(242,134,6,C.warm,seg(t,7.6,8.2));warn(260,134,seg(t,8,8.6));
+    tx(LBL10.biR2,274,139,12,C.ink,{bold:1,max:66,a:seg(t,8,8.6)});
+  }
+  tx(LBL10.biF1,180,226,14,C.ink,{bold:1,align:'center',max:336,a:seg(t,10,10.7)});
+  tx(LBL10.biF2,180,258,14,C.warm,{bold:1,align:'center',max:336,a:seg(t,11.4,12.1)});
+}
+
+/* ch5: privacy (what to keep private) */
+function sPR(t){
+  [[12,LBL10.prGood,C.good],[184,LBL10.prBad,C.bad]].forEach(c=>{
+    rr(c[0],22,164,206,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    tx(c[1],c[0]+16,56,18,c[2],{bold:1,display:1,max:132});
+  });
+  LBL10.prGL.forEach((s,j)=>{const a=ease(seg(t,.6+j*.9,1.2+j*.9)),y=102+j*42;mark(1,32,y-5,5,a);tx(s,46,y,14,C.ink,{a,max:120});});
+  LBL10.prBL.forEach((s,j)=>{const a=ease(seg(t,4.2+j*1.1,4.8+j*1.1)),y=102+j*42;mark(0,204,y-5,5,a);tx(s,218,y,14,C.ink,{a,max:120});});
+  tx(LBL10.prFoot,180,266,14,C.warm,{bold:1,align:'center',max:336,a:seg(t,9.6,10.3)});
+}
+
+/* ch6: AI agents (from answering to lending a hand) */
+function sAG(t){
+  bubble(LBL10.agReq,seg(t,.3,.9));
+  const act=t<2?0:t<4.5?1:t<7?2:3;
+  LBL10.agSteps.forEach((s,k)=>{
+    const x=12+k*86,on=k===act&&t>=1.2,done=k<act&&t>=1.2;
+    rr(x,74,78,34,12);ctx.fillStyle=on?C.accent:done?C.bg:C.surface;ctx.fill();ctx.strokeStyle=on||done?C.accent:C.line;ctx.lineWidth=on?2:1.5;ctx.stroke();
+    tx(s,x+39,92,12,on?C.surface:done?C.accent:C.muted,{bold:1,align:'center',base:'middle',max:70});
+    if(k<3)chev(x+82,91);
+  });
+  const cardA=seg(t,7.2,7.8);
+  if(cardA>0){
+    ctx.globalAlpha=cardA;rr(16,132,328,100,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+    tx(LBL10.agFound,180,162,16,C.ink,{bold:1,align:'center',max:304,a:cardA});
+    tx(LBL10.agAsk,180,186,14,C.muted,{align:'center',max:304,a:seg(t,8.4,9)});
+    const conf=seg(t,10.6,11.2);
+    ctx.globalAlpha=seg(t,9.2,9.8);
+    rr(62,198,128,26,13);ctx.fillStyle=conf>.1?C.good:C.surface;ctx.fill();ctx.strokeStyle=C.good;ctx.lineWidth=1.8;ctx.stroke();
+    rr(206,198,90,26,13);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.globalAlpha=1;
+    tx(LBL10.agYes,126,211,13,conf>.1?C.surface:C.good,{bold:1,align:'center',base:'middle',max:116,a:seg(t,9.2,9.8)});
+    tx(LBL10.agNo,251,211,13,C.muted,{bold:1,align:'center',base:'middle',a:seg(t,9.2,9.8)});
+  }
+  tx(LBL10.agFoot,180,268,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,12.2,12.9)});
+}
+
+/* ch6: giving AI a body (Moravec's paradox) */
+function sRB(t){
+  [[12,LBL10.rbGood,C.good],[184,LBL10.rbHard,C.warm]].forEach(c=>{
+    rr(c[0],22,164,206,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    tx(c[1],c[0]+16,56,18,c[2],{bold:1,display:1,max:132});
+  });
+  LBL10.rbGL.forEach((s,j)=>{const a=ease(seg(t,.6+j*.9,1.2+j*.9)),y=102+j*42;mark(1,32,y-5,5,a);tx(s,46,y,14,C.ink,{a,max:120});});
+  LBL10.rbHL.forEach((s,j)=>{const a=ease(seg(t,4.2+j*1.1,4.8+j*1.1)),y=102+j*42;warn(204,y-5,a);tx(s,218,y,14,C.ink,{a,max:120});});
+  tx(LBL10.rbFoot,180,266,14,C.accent,{bold:1,align:'center',max:336,a:seg(t,9.6,10.3)});
+}
+
+/* ch6: energy behind the screen */
+function sEN(t){
+  const a1=seg(t,.5,1.1),a2=seg(t,3.4,4);
+  tx(LBL10.enTrain,16,38,14,C.ink,{bold:1,a:a1});
+  rr(16,48,328*ease(seg(t,.8,2.4)),18,9);ctx.fillStyle=C.warm;ctx.fill();
+  tx(LBL10.enTSub,16,84,12,C.muted,{a:a1});
+
+  tx(LBL10.enQ,16,116,14,C.ink,{bold:1,a:a2});
+  rr(16,126,14*ease(seg(t,3.8,4.6)),18,7);ctx.fillStyle=C.accent;ctx.fill();
+  tx(LBL10.enQSub,38,140,12,C.muted,{a:a2});
+  tx(LBL10.enScale,344,140,11,C.muted,{align:'right',a:a2});
+
+  const cOn=seg(t,7,7.8);
+  if(cOn>0){
+    ctx.globalAlpha=cOn;rr(16,176,328,92,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    rr(42,190,38,64,8);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+    rr(49,206,24,24,5);ctx.fillStyle=C.accent;ctx.fill();
+    ctx.globalAlpha=1;
+    tx('AI',61,218,11,C.surface,{bold:1,align:'center',base:'middle',a:cOn});
+    tx(LBL10.enP1,100,214,15,C.ink,{bold:1,max:230,a:seg(t,7.6,8.2)});
+    tx(LBL10.enP2,100,240,14,C.accent,{bold:1,max:230,a:seg(t,8.6,9.2)});
+  }
+}
+
+/* ch6: spotting an AI fake */
+function sFK(t){
+  tx(LBL10.fkTop,180,26,14,C.ink,{bold:1,align:'center',max:336});
+  LBL10.fkRows.forEach((r,k)=>{
+    const a=seg(t,1+k*2.4,1.6+k*2.4),y=42+k*72;if(a<=0)return;
+    ctx.globalAlpha=a;rr(16,y,328,62,12);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(44,y+31,14,0,7);ctx.fillStyle=C.accent;ctx.fill();ctx.globalAlpha=1;
+    tx(String(k+1),44,y+32,15,C.surface,{bold:1,align:'center',base:'middle',a});
+    tx(r[0],70,y+25,16,C.ink,{bold:1,max:260,a});
+    tx(r[1],70,y+46,12.5,C.muted,{max:260,a});
+  });
+  tx(LBL10.fkFoot,180,278,14,C.good,{bold:1,align:'center',max:336,a:seg(t,9.8,10.5)});
+}
+
+/* scene, designed length (s), played length (s) */
+const SC=[[s1,14,19],[sA,16,20],[sB,20,28],[s2,20,28],[sL,18,26],[sO,18,28],[sR,16,24],[sG,16,24],[sM1,16,24],[sX1,16,24],[sX2,20,30],[sX3,18,26],[sM2,18,26],[sD1,18,26],[sDP,18,28],[sZ,16,24],[sD2,16,24],[s3,13,19],[sFB,16,22],[sC,16,22],[sTK,16,22],[sD,16,21],[s4,14,20],[sT,20,26],[sCW,16,24],[sK,18,24],[sQ,18,24],[sE,16,21],[sN,18,24],[sV1,18,26],[sI,18,26],[sV2,18,26],[sV,20,26],[sMM,16,22],[sU,14,22],[sW,14,22],[sH,14,22],[sBI,16,24],[sP,16,22],[sPR,16,22],[s5,12,18],[sAG,18,24],[sRB,16,24],[sEN,16,24],[sFK,18,24]];
+const N=SC.length,dur=k=>SC[k][2];
+/* chapters: title, number of steps */
+let shownCh=-1,ready=false;
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+setLang(initialLang());
+const CHS=[];{let a=0;CHAPS.forEach(c=>{CHS.push(a);a+=c[1];});}
+const chOf=k=>{let c=0;while(c<CHAPS.length-1&&k>=CHS[c+1])c++;return c;};
+function draw(){
+  if(!cv.width)return;
+  ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);ctx.globalAlpha=1;
+  SC[i][0](t*SC[i][1]/SC[i][2]);prog.style.width=(100*t/dur(i))+'%';
+}
+function fit(){
+  const w=cv.clientWidth;if(!w)return;
+  const d=Math.min(window.devicePixelRatio||1,3);
+  cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);draw();
+}
+function ui(){
+  const c=chOf(i),j=i-CHS[c],n=CHAPS[c][1],endCh=j===n-1&&t>=dur(i);
+  $('stepno').textContent=UI.where.replace('{c}',c+1).replace('{j}',j+1).replace('{n}',n);
+  $('capt').textContent=CAP[i][0];$('capp').textContent=CAP[i][1];cv.setAttribute('aria-label',CAP[i][2]);
+  if(c!==shownCh){
+    shownCh=c;stepsNav.innerHTML='';
+    for(let k=0;k<n;k++){const b=document.createElement('button');b.type='button';b.textContent=k+1;b.dataset.i=CHS[c]+k;b.setAttribute('aria-label',UI.step+' '+(k+1));stepsNav.appendChild(b);}
+    chBtns.forEach((b,k)=>{if(k===c)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+    $('chapname').textContent=UI.chap+' '+(c+1)+' · '+CHAPS[c][0];
+  }
+  [...stepsNav.children].forEach((b,k)=>{if(k===j)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  back.disabled=i===0;next.disabled=i===N-1;
+  play.textContent=playing?UI.pause:endCh?(c<CHAPS.length-1?UI.nextCh:UI.restart):UI.play;
+}
+function tick(now){
+  raf=0;if(!playing)return;
+  t+=Math.min(.1,(now-last)/1000);last=now;
+  if(t>=dur(i)){const c=chOf(i);if(i<CHS[c]+CHAPS[c][1]-1){i++;t=0;ui();}else{t=dur(i);playing=false;ui();}}
+  draw();if(playing)raf=requestAnimationFrame(tick);
+}
+function kick(){draw();if(playing&&!raf){last=performance.now();raf=requestAnimationFrame(tick);}}
+function go(n){i=cl(n,0,N-1);t=reduced?dur(i):0;playing=!reduced;ui();kick();}
+
+play.addEventListener('click',()=>{
+  if(playing){playing=false;ui();kick();return;}
+  const c=chOf(i);
+  if(i===CHS[c]+CHAPS[c][1]-1&&t>=dur(i)){i=c<CHAPS.length-1?CHS[c+1]:0;t=0;}else if(t>=dur(i))t=0;
+  playing=true;ui();kick();
+});
+back.addEventListener('click',()=>go(i-1));
+next.addEventListener('click',()=>go(i+1));
+stepsNav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i);});
+chBtns.forEach((b,k)=>b.addEventListener('click',()=>{go(CHS[k]);document.querySelector('.stage').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}));
+cv.addEventListener('click',()=>play.click());
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'&&i<N-1)go(i+1);
+  else if(e.key==='ArrowLeft'&&i>0)go(i-1);
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play.click();}
+});
+
+const recolor=()=>{colors();draw();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
+new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);else addEventListener('resize',fit);
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 16px "Atkinson Hyperlegible"'),document.fonts.load('400 16px "Atkinson Hyperlegible"'),document.fonts.load('700 16px "Bricolage Grotesque"')]).then(draw,()=>{});
+
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({i,lang}));
+function start(d){
+  if(d&&LANGS[d.lang])setLang(d.lang);
+  if(d&&Number.isInteger(d.i))i=cl(d.i,0,N-1);
+  ready=true;colors();t=reduced?dur(i):0;playing=!reduced;ui();fit();kick();
+}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
